@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>데시벨 측정기 · 소음 측정 사이트, 층간소음 기준 판정까지 앱 설치 없이</title>
+<meta name="description" content="휴대폰·PC 마이크로 지금 이곳의 소음을 dB(A)로 재는 무료 온라인 데시벨 측정기입니다. 평균(등가소음도)·최대·최소, 1분·5분 등가소음도와 최고소음도를 법령의 층간소음 기준(주간 39·57dB, 야간 34·52dB)과 비교하고, 배경소음 보정, 저음·고음 분포, 1초 단위 기록 CSV와 그래프 그림 저장까지 됩니다. 앱 설치나 회원가입 없이 쓰고, 마이크 소리는 녹음·전송하지 않습니다.">
+<meta property="og:title" content="데시벨 측정기 · 소음 측정과 층간소음 기준 판정">
+<meta property="og:description" content="휴대폰 마이크로 소음을 dB(A)로 재고, 1분 등가소음도·최고소음도를 층간소음 기준과 비교합니다. 설치 없이 무료, 소리는 녹음·전송하지 않습니다.">
+<meta property="og:type" content="website">
+<!-- 링크 미리보기 그림: 스크래퍼는 절대 주소만 읽으므로 배포 주소로 적는다. 그림은 make_thumbnail.py og 가 만든 og-image.png(1200×630) -->
+<meta property="og:image" content="https://hwj-hub.github.io/decibel_meter/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="데시벨 측정기 — 지금 소음 48dB, 1분 등가소음도와 최고소음도를 층간소음 기준과 비교한 화면">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%94%8A%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light dark;
+  --bg:#eff5f4; --card:#fff; --card2:#edf4f3; --fg:#0e1c1b; --muted:#557370; --line:#d4e3e1;
+  --accent:#0f766e; --accent2:#14a394; --afg:#fff;
+  --ok:#047857; --okbg:#e3f5ee; --warn:#b45309; --warnbg:#fdf2e3; --danger:#c2410c; --dangerbg:#fdeee6;
+  --l1:#16a34a; --l2:#ca8a04; --l3:#ea580c; --l4:#dc2626;
+  --shadow:0 1px 2px rgba(14,28,27,.05),0 8px 24px -14px rgba(14,28,27,.34);
+  --r:16px;
+}
+@media (prefers-color-scheme:dark){
+ :root{
+  --bg:#071110; --card:#0f1b1a; --card2:#0b1615; --fg:#e2f1ef; --muted:#92b1ad; --line:#1e3432;
+  --accent:#2dd4bf; --accent2:#5eead4; --afg:#04201c;
+  --ok:#34d399; --okbg:#0b2a21; --warn:#fbbf24; --warnbg:#2b2210; --danger:#fb923c; --dangerbg:#2e1a0e;
+  --l1:#4ade80; --l2:#facc15; --l3:#fb923c; --l4:#f87171;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px -16px rgba(0,0,0,.85);
+ }
+}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);line-height:1.55;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",Roboto,sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px calc(70px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+.hide{display:none !important}
+.nw{white-space:nowrap}
+
+/* ══ 광고 슬롯 ══ 자리만 비워 두고 화면 폭에 맞는 크기를 AD 가 채운다.
+   크기를 미리 잡아 두어 광고가 늦게 떠도 화면이 밀리지 않는다(애드핏: 광고 공간은 고정되어야 함) */
+.ad-slot{display:flex;align-items:center;justify-content:center;margin:10px auto;max-width:100%}
+.ad-top{width:320px;height:50px;max-width:100%}
+.ad-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line);
+  border-radius:8px;background:var(--card2);color:var(--muted);font-size:11px;letter-spacing:.08em;font-weight:600}
+.ad-lab{display:block;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--muted);opacity:.7;margin:12px 0 -4px}
+body.no-ad .ad-slot,.ad-none{display:none !important}
+/* PC 옆 칸 — 측정기 카드 바로 위 320×50 (좁은 화면에서는 숨긴다) */
+@media (max-width:979px){#ad-side{display:none}}
+@media (min-width:980px){#ad-side{margin:8px auto 0}}
+
+/* ── 인앱 브라우저 안내 띠 ── 앱 안 WebView 는 마이크를 막는 경우가 많다 */
+.iabar{display:none;align-items:center;gap:10px;margin:10px 0 0;padding:11px 12px;border-radius:12px;
+  background:var(--warnbg);border:1px solid color-mix(in srgb,var(--warn) 34%,transparent);line-height:1.5}
+body.inapp .iabar{display:flex}
+.iabar .ia-t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--fg)}
+.iabar .ia-t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.iabar .ia-go{flex:0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#fff;border:0;border-radius:999px;
+  padding:9px 14px;min-height:38px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+@media (prefers-color-scheme:dark){.iabar .ia-go{color:var(--afg)}}
+.iabar .ia-x{flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font:inherit;font-size:12px;line-height:1;cursor:pointer}
+/* ── 마이크가 막히는 브라우저에서 띄우는 창 ── */
+.iamodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:18px;
+  background:rgba(4,12,11,.72);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+body.ia-lock{overflow:hidden}
+body.ia-lock .iamodal{display:flex}
+body.ia-lock .wrap{pointer-events:none}
+.iasheet{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  width:100%;max-width:420px;max-height:92vh;overflow:auto;padding:22px 18px 16px;text-align:center}
+.iasheet .iaic{font-size:34px;line-height:1;margin-bottom:10px}
+.iasheet h2{font-size:17.5px;font-weight:800;letter-spacing:-.02em;margin:0 0 10px;line-height:1.45;text-wrap:balance}
+.iap{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.7;margin:0 0 14px}
+.iap b{color:var(--fg);font-weight:800}
+.iasteps{text-align:left;margin:0 0 16px;padding:12px 14px 12px 32px;border-radius:12px;background:var(--card2);
+  font-size:13px;font-weight:600;color:var(--muted);line-height:1.7}
+.iasteps li+li{margin-top:5px}
+.iasteps b{color:var(--fg);font-weight:800}
+.iabtn{display:block;width:100%;font:inherit;font-size:15px;font-weight:800;color:#fff;border:0;border-radius:12px;
+  padding:14px;min-height:52px;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.iabtn{color:var(--afg)}}
+.iafine{margin:12px 0 0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.6}
+.iafine button{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:none;border:0;padding:6px 8px;
+  text-decoration:underline;cursor:pointer;min-height:36px}
+
+/* ── 하단 오버형 ── 콘텐츠를 가리지 않도록 본문 아래 여백을 같이 늘린다(애드핏: 콘텐츠를 덮는 배치 금지).
+   측정하는 동안·입력 중·창이 열렸을 때는 띄우지 않는다 — 핵심 행동 중 광고 노출 금지 */
+#anchor{position:fixed;left:0;right:0;bottom:0;z-index:45;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:8px 4px calc(8px + env(safe-area-inset-bottom));transform:translateY(120%);
+  visibility:hidden;pointer-events:none;transition:transform .22s,visibility 0s linear .22s}
+#anchor.on{transform:none;visibility:visible;pointer-events:auto;transition:transform .22s,visibility 0s}
+#anchor .ad-slot{margin:0}
+#anchor .amk{position:absolute;left:10px;top:-11px;font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:5px;padding:0 5px;line-height:15px}
+/* 닫기는 광고 영역 밖에 둔다 — 광고 안에 닫기 버튼을 넣는 것은 금지(오클릭 방지) */
+#anchor .axl{position:absolute;right:6px;top:-38px;width:36px;height:36px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:13px;line-height:1;box-shadow:var(--shadow)}
+#anchor .axl::before{content:'';position:absolute;inset:-6px}
+body.anch .wrap{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
+body.anch #toast{bottom:calc(118px + env(safe-area-inset-bottom))}
+@media (min-width:980px){#anchor{display:none}}
+
+/* ── 결과 카드(측정을 멈췄을 때) ── 화면을 덮지 않고 본문 흐름 안에 펼친다 */
+#doneCard{border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+#doneCard .ad-lab{margin-top:16px}
+.dmsg{margin:0 0 10px;font-size:14px;font-weight:700;line-height:1.6}
+.dsteps{margin:0;padding:0 0 0 20px;font-size:13px;font-weight:600;line-height:1.75;color:var(--muted)}
+.dsteps b{color:var(--fg);font-weight:800}
+
+/* ── 두 칸 배치 · 넓은 화면에서 측정기 카드를 옆에 붙인다 ──
+   휴대폰에서는 측정기를 설정보다 먼저 보여 준다 */
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media (max-width:979px){.side{order:-1}}
+@media (min-width:980px){
+  .layout{grid-template-columns:minmax(0,1fr) 440px;align-items:start}
+  .side{position:sticky;top:8px}
+  .side .card{margin-top:10px}
+}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;font-weight:700;
+  padding:9px 14px;border-radius:999px;cursor:pointer;min-height:42px;transition:.15s}
+.mini:hover{border-color:var(--accent)}
+
+/* ── 모바일 하단 바 ── 측정기 카드가 화면 밖일 때 지금 소음과 시작·멈춤을 보여 준다 */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:50;transform:translateY(115%);transition:transform .22s;
+  background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 22px -14px rgba(0,0,0,.55);
+  padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+#mbar.on{transform:none}
+#mbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:10px}
+#mbar .k{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.03em;border:0;background:none;
+  text-align:left;padding:0;cursor:pointer;min-height:42px}
+#mbar .k b{display:block;font-size:14px;font-weight:800;color:var(--fg);letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+#mbar .go{flex:0 0 auto;font:inherit;font-size:13px;font-weight:800;color:#fff;padding:10px 15px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));min-height:42px}
+#mbar .go.stop{background:var(--fg);color:var(--bg)}
+@media (prefers-color-scheme:dark){#mbar .go{color:var(--afg)}}
+@media (min-width:980px){#mbar{display:none}}
+
+header{text-align:center;padding:14px 0 2px}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.logo .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:var(--shadow)}
+.tag{font-size:14.5px;font-weight:600;color:var(--muted);margin:7px 0 0;text-wrap:balance}
+.tag b{color:var(--fg)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:9px}
+.badge{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--okbg);color:var(--ok)}
+.badge.gray{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px;margin-top:14px}
+.card h2{font-size:12px;font-weight:800;color:var(--muted);margin:0 0 12px;letter-spacing:.07em;
+  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;margin-right:6px;
+  background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);letter-spacing:0;font-size:11.5px}
+.card h2 .opt{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;letter-spacing:.02em}
+.pv h2 .pvinfo{letter-spacing:.02em;font-weight:700;color:var(--accent)}
+
+/* ── 공통 입력 ── */
+.row{margin-top:16px}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;margin-bottom:8px}
+.lab .hint{font-weight:600;color:var(--muted);font-size:12px;text-align:right}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 90px;border:1px solid var(--line);background:var(--card2);font-size:13.5px;
+  font-weight:800;padding:8px 6px;border-radius:11px;cursor:pointer;min-height:50px;transition:.12s;line-height:1.25}
+.seg button i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--muted);margin-top:2px}
+.seg button:hover{border-color:var(--accent)}
+.seg button.on{border-color:transparent;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow)}
+.seg button.on i{color:rgba(255,255,255,.88)}
+@media (prefers-color-scheme:dark){.seg button.on{color:var(--afg)}.seg button.on i{color:rgba(4,32,28,.78)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--card2);
+  font-size:14px;font-weight:800;padding:10px 14px;border-radius:12px;cursor:pointer;min-height:46px;transition:.12s;text-decoration:none;color:var(--fg)}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.play{width:100%;border:0;border-radius:16px;min-height:60px;font-size:19px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:.12s;letter-spacing:-.01em}
+.play:active{transform:scale(.985)}
+.play.stop{background:var(--fg);color:var(--bg)}
+.play:disabled{opacity:.6}
+@media (prefers-color-scheme:dark){.play{color:var(--afg)}}
+.rng{width:100%;margin:0;height:34px;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
+.tinp{font-size:16px;font-weight:700;background:var(--card2);border:1px solid var(--line);border-radius:11px;
+  padding:9px 10px;min-height:46px;width:100%;min-width:0;color:var(--fg);font-family:inherit}
+.tinp:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer;font-size:14px;font-weight:700;min-height:44px}
+.chk input{flex:0 0 auto;width:21px;height:21px;margin:0;accent-color:var(--accent)}
+.chk i{font-style:normal;font-size:12px;font-weight:600;color:var(--muted)}
+.small{font-size:12px;font-weight:600;color:var(--muted);line-height:1.6;margin:6px 0 0}
+.small b{color:var(--fg)}
+.inl{display:flex;gap:7px;align-items:stretch;flex-wrap:wrap}
+.inl .tinp{flex:1 1 120px;width:auto}
+.inl .btn{flex:0 0 auto}
+
+.note{border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.65;margin-top:11px}
+.note b{font-weight:800}
+.note.info{background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.note.info b{color:var(--fg)}
+.note.good{background:var(--okbg);color:var(--ok)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.bad{background:var(--dangerbg);color:var(--danger)}
+.note a{color:inherit;font-weight:800}
+
+/* ══ 측정기 ══════════════════════════════════════════ */
+.meter{border-radius:14px;background:var(--card2);border:1px solid var(--line);padding:12px 12px 12px;text-align:center}
+.dbrow{display:flex;align-items:baseline;justify-content:center;gap:6px;line-height:1}
+#dbNum{font-size:84px;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;transition:color .2s;min-width:2.2ch}
+#dbNum small{font-size:.38em;letter-spacing:-.02em;margin-left:1px}
+.dbu{font-size:17px;font-weight:800;color:var(--muted)}
+.dbu i{display:block;font-style:normal;font-size:11px;font-weight:700;margin-top:3px}
+#dbLabel{font-size:14px;font-weight:800;margin-top:6px;min-height:21px}
+#dbLabel span{color:var(--muted);font-weight:700}
+.meter.idle #dbNum{color:var(--muted);opacity:.55}
+.lv1 #dbNum{color:var(--l1)} .lv2 #dbNum{color:var(--l2)} .lv3 #dbNum{color:var(--l3)} .lv4 #dbNum{color:var(--l4)}
+/* 20~120dB 막대 · 지금 값(▼)과 최대(|) */
+.scale{position:relative;margin:14px 4px 0;height:14px;border-radius:99px;
+  background:linear-gradient(90deg,var(--l1) 0%,var(--l1) 28%,var(--l2) 32%,var(--l2) 48%,var(--l3) 52%,var(--l3) 63%,var(--l4) 67%,var(--l4) 100%);opacity:.9}
+.scale .fill{position:absolute;inset:0;left:auto;background:var(--card2);opacity:.78;border-radius:0 99px 99px 0;width:100%;transition:width .12s}
+.scale .mk{position:absolute;top:-9px;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;
+  border-top:9px solid var(--fg);transform:translateX(-7px);transition:left .12s}
+.scale .mx{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--fg);opacity:.55;transform:translateX(-1.5px)}
+.scale .lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--danger)}
+.ticks{position:relative;height:16px;margin:3px 4px 0;font-size:10px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:7px 4px;min-width:0}
+.stats b{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+.stats span{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.3;white-space:nowrap}
+.stats span small{font-size:11px;font-weight:700;color:var(--muted)}
+#clipWarn{margin-top:8px}
+.gtabs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+.gtabs .t{font-size:12px;font-weight:800;color:var(--muted)}
+.gsw{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.gsw button{border:0;background:transparent;font-size:12px;font-weight:800;color:var(--muted);padding:6px 11px;border-radius:999px;cursor:pointer;min-height:36px}
+.gsw button.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.graph{position:relative;margin-top:6px;border-radius:12px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+#graph{display:block;width:100%;height:150px}
+.bands{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;align-items:end;height:74px;margin-top:6px;padding:0 2px}
+.bands div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.bands i{display:block;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,var(--accent2),var(--accent));height:2%;transition:height .15s}
+.bands b{display:block;font-size:10px;font-weight:700;color:var(--muted);text-align:center;margin-top:3px;white-space:nowrap}
+.bandcap{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--muted);margin-top:2px}
+#bandNote{min-height:18px}
+
+/* ── 판정 ── */
+.jgrid{display:grid;gap:8px}
+.jrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:11px 12px;border-radius:12px;
+  background:var(--card2);border:1px solid var(--line)}
+.jrow .k{font-size:13px;font-weight:800}
+.jrow .k i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.jrow .v{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.jrow .v small{font-size:12px;font-weight:700;color:var(--muted)}
+.jrow .s{grid-column:1 / -1;font-size:12.5px;font-weight:700;line-height:1.55}
+.jrow.over{border-color:color-mix(in srgb,var(--danger) 50%,var(--line));background:var(--dangerbg)}
+.jrow.over .s{color:var(--danger)}
+.jrow.ok .s{color:var(--ok)}
+.jrow.wait .s{color:var(--muted)}
+.prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .3s}
+
+/* ── 기록 ── */
+.logtbl{overflow-x:auto;margin-top:10px;max-height:300px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+.logtbl table{border-collapse:collapse;width:100%;min-width:300px;font-size:13px}
+.logtbl th,.logtbl td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.logtbl th{position:sticky;top:0;background:var(--card2);font-size:11.5px;color:var(--muted);font-weight:800;z-index:1}
+.logtbl th:first-child,.logtbl td:first-child{text-align:left}
+.logtbl tr.over td{color:var(--danger);font-weight:800}
+.logtbl td.e{color:var(--muted);text-align:center;white-space:normal;padding:16px 10px;font-weight:600}
+.btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.btns .btn{flex:1 1 130px}
+
+/* ── 설명 ── */
+.use{list-style:none;margin:0;padding:0}
+.use li{position:relative;padding-left:26px;margin-bottom:13px;font-size:13.5px;font-weight:600;line-height:1.65}
+.use li:last-child{margin-bottom:0}
+.use li::before{content:"▸";position:absolute;left:4px;top:0;color:var(--accent);font-weight:800}
+.use li b{font-weight:800}
+.use li .d{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.7}
+.steps{list-style:none;margin:0;padding:0;counter-reset:st}
+.steps li{position:relative;padding-left:32px;margin-bottom:12px;font-size:13.5px;font-weight:600;line-height:1.7;counter-increment:st}
+.steps li:last-child{margin-bottom:0}
+.steps li::before{content:counter(st);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;
+  font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.steps li b{font-weight:800}
+.steps li .d{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.tbl{overflow-x:auto;margin:4px 0 0;-webkit-overflow-scrolling:touch}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+.tbl th{font-size:12px;color:var(--muted);font-weight:800;background:var(--card2);white-space:nowrap}
+.tbl td b{font-weight:800}
+.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+.tbl tr.cur td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tbl td i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}
+.tbl .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details.faq{border-top:1px solid var(--line);padding:12px 0}
+details.faq:first-of-type{border-top:0}
+details.faq summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;padding:10px 0;margin:-10px 0}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::before{content:"＋ ";color:var(--accent);font-weight:800}
+details.faq[open] summary::before{content:"－ "}
+details.faq p{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.8}
+details.faq p b{color:var(--fg)}
+
+/* ══ 주의 문구 ══ */
+.nbx{border:1px solid var(--warn);border-radius:14px;background:var(--warnbg);padding:14px 15px;margin-top:14px}
+.nbx-h{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:var(--warn);margin:0 0 10px}
+.nbx-h .ic{flex:0 0 auto;width:19px;height:19px;border-radius:6px;background:var(--warn);color:var(--warnbg);
+  font-size:12px;font-weight:800;display:grid;place-items:center;line-height:1}
+.nbx ul{list-style:none;margin:0;padding:0}
+.nbx li{position:relative;padding-left:12px;margin-bottom:7px;font-size:12px;font-weight:600;line-height:1.68;color:var(--warn)}
+.nbx li:last-child{margin-bottom:0}
+.nbx li::before{content:"·";position:absolute;left:1px;top:-1px;font-weight:800}
+.nbx li b{font-weight:800}
+.nbx .nbx-f{margin:11px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 32%,transparent);
+  font-size:12px;font-weight:700;line-height:1.72;color:var(--warn)}
+
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.8}
+footer b{color:var(--fg)}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#0e1c1b;color:#fff;font-size:13.5px;
+  font-weight:700;line-height:1.5;padding:10px 16px;border-radius:14px;width:max-content;opacity:0;pointer-events:none;transition:.25s;z-index:99;
+  max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){#toast{background:#e2f1ef;color:#04201c}}
+
+@media (max-width:430px){
+  .card{padding:13px}
+  .tag{font-size:13.5px}
+  .badges{display:none}
+  #dbNum{font-size:76px}
+  .stats span{font-size:15.5px}
+  .seg button{font-size:13px}
+}
+@media (max-width:360px){
+  #dbNum{font-size:66px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 같이 보면 좋은 도구 */
+.rel{display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card2);color:var(--fg);font-size:13.5px;font-weight:700;text-decoration:none}
+.rel a:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ╔══════════════════════════════════════════════════════════════════════╗
+     ║  광고 자리 ① 맨 위 · 320×50 (모바일·PC 같은 크기)                     ║
+     ║  단위 ID 는 스크립트 아래쪽 AD.units 한 곳에서 바꿉니다.               ║
+     ║  한 화면에 3곳 — 모바일 ① 맨 위 ② 결과 카드 ③ 하단 오버형              ║
+     ║              PC   ① 맨 위 ② 측정기 카드 위 ③ 결과 카드                 ║
+     ║  ※ 광고 스크립트는 마이크 소리에 접근하지 않습니다                      ║
+     ╚══════════════════════════════════════════════════════════════════════╝ -->
+<div class="ad-slot ad-top" id="ad-top"></div>
+
+<!-- 네이버·카카오 앱 안에서 열렸을 때만 보이는 띠 (body.inapp) — 앱 안 화면은 마이크를 막아 두는 경우가 많다 -->
+<div class="iabar" id="iabar">
+  <div class="ia-t"><span id="iaMsg">앱 안에서 열려서 마이크가 막힐 수 있어요.</span>
+    <small id="iaSub">소음을 재려면 브라우저를 옮겨서 쓰세요.</small></div>
+  <button class="ia-go" id="iaGo" type="button">크롬에서 열기</button>
+  <button class="ia-x" id="iaX" type="button" aria-label="안내 닫기">✕</button>
+</div>
+
+<header>
+  <div class="logo"><span class="ico">🔊</span><span>데시벨 측정기</span></div>
+  <p class="tag">지금 이곳의 <b>소음을 dB로</b> 재고, <b>층간소음 기준</b>과 비교까지 · 앱 설치 없이 브라우저에서</p>
+  <div class="badges">
+    <span class="badge">🔒 소리는 녹음·전송하지 않음</span>
+    <span class="badge gray">A특성 · 빠름(Fast) · 1분·5분 등가소음도</span>
+    <span class="badge gray">1초 단위 기록 저장</span>
+    <span class="badge gray">무료 · 회원가입 없음</span>
+  </div>
+</header>
+
+<div class="layout">
+<main id="form">
+
+<section class="card">
+  <h2><span><span class="n">1</span>무엇을 잴까요</span><span class="opt" id="purHint">일반 소음</span></h2>
+  <div class="seg" id="purSeg">
+    <button type="button" data-p="general">일반 소음<i>지금 몇 dB?</i></button>
+    <button type="button" data-p="impact">층간소음 · 발소리<i>뛰기·걷기·쿵쿵</i></button>
+    <button type="button" data-p="air">층간소음 · TV·음악<i>말소리·악기·스피커</i></button>
+  </div>
+  <p class="small" id="purNote"></p>
+
+  <div id="floorOpts">
+    <div class="row">
+      <div class="lab"><span>시간대</span><span class="hint" id="perHint">지금은 주간</span></div>
+      <div class="seg" id="perSeg">
+        <button type="button" data-v="auto">자동<i>시계 기준</i></button>
+        <button type="button" data-v="day">주간<i>06~22시</i></button>
+        <button type="button" data-v="night">야간<i>22~06시</i></button>
+      </div>
+    </div>
+    <label class="chk" id="oldRow"><input type="checkbox" id="oldApt"> 2005년 6월 30일 이전에 사업승인을 받은 아파트 <i>발소리 기준 +2dB</i></label>
+  </div>
+
+  <div id="genOpts" class="row">
+    <div class="lab"><span>큰 소리로 기록할 기준</span><span class="hint">넘을 때마다 기록에 남깁니다</span></div>
+    <div class="inl">
+      <input class="tinp" id="thr" type="text" inputmode="decimal" maxlength="5" value="70" aria-label="기록 기준(dB)">
+      <button class="btn" type="button" data-thr="55">55</button>
+      <button class="btn" type="button" data-thr="70">70</button>
+      <button class="btn" type="button" data-thr="85">85</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="judgeCard">
+  <h2><span><span class="n">2</span><span id="judgeTitle">측정 결과</span></span><span class="opt" id="judgeHint">측정 전</span></h2>
+  <div class="jgrid" id="judge"></div>
+  <div class="prog" id="progWrap"><i id="prog"></i></div>
+  <p class="small" id="judgeNote"></p>
+</section>
+
+<section class="card" id="bgCard">
+  <h2><span><span class="n">3</span>배경소음 보정</span><span class="opt">선택</span></h2>
+  <p class="small" style="margin-top:0">윗집 소리가 <b>없을 때</b>의 우리 집 소음(냉장고·바깥 차 소리)을 5분 재 두면, 공정시험기준의 보정표대로 측정값에서 그만큼을 덜어 냅니다. 둘의 차이가 3dB보다 작으면 판정할 수 없습니다.</p>
+  <div class="inl" style="margin-top:10px">
+    <input class="tinp" id="bgIn" type="text" inputmode="decimal" maxlength="5" placeholder="배경소음 dB (예: 28)" aria-label="배경소음(dB)">
+    <button class="btn" id="bgRec" type="button">⏺ 지금부터 5분 재기</button>
+  </div>
+  <p class="small" id="bgNote">비워 두면 보정 없이 판정합니다.</p>
+</section>
+
+<section class="card" id="logCard">
+  <h2><span><span class="n">4</span>기록</span><span class="opt" id="logHint">1분마다 한 줄</span></h2>
+  <div class="logtbl"><table>
+    <thead><tr><th>시각</th><th>1분 평균(Leq)</th><th>1분 최대</th><th id="logCol4">큰 소리</th></tr></thead>
+    <tbody id="logBody"><tr><td class="e" colspan="4">측정을 시작하면 1분마다 한 줄씩 쌓입니다.</td></tr></tbody>
+  </table></div>
+  <div class="btns">
+    <button class="btn" id="csvBtn" type="button" disabled>📄 1초 기록 저장 (CSV)</button>
+    <button class="btn" id="pngBtn" type="button" disabled>🖼 결과 그림 저장</button>
+    <button class="btn" id="clearBtn" type="button" disabled>🗑 기록 지우기</button>
+  </div>
+  <p class="small">기록은 이 화면에만 있고, 창을 닫으면 사라집니다. 오래 재셨다면 먼저 저장하세요.</p>
+</section>
+
+<section class="card">
+  <h2><span><span class="n">5</span>보정 · 내 기기 맞추기</span><span class="opt" id="calHint">보정 0.0 dB</span></h2>
+  <p class="small" style="margin-top:0">휴대폰·PC 마이크는 기기마다 감도가 달라 숫자가 몇 dB씩 어긋납니다. <b>소음계나 믿을 만한 측정 앱</b>을 옆에 두고 같은 소리를 잴 때 그쪽 숫자를 적으면, 이 기기의 보정값이 저장됩니다.</p>
+  <div class="inl" style="margin-top:10px">
+    <input class="tinp" id="refIn" type="text" inputmode="decimal" maxlength="5" placeholder="다른 측정기의 숫자 (예: 62.5)" aria-label="다른 측정기에 나온 숫자(dB)">
+    <button class="btn" id="refBtn" type="button">맞추기</button>
+  </div>
+  <div class="row">
+    <div class="lab"><span>직접 조절</span><span class="hint" id="calVal">0.0 dB</span></div>
+    <input class="rng" id="cal" type="range" min="-30" max="30" step="0.5" value="0" aria-label="보정값(dB)">
+    <div class="inl"><button class="btn" id="calReset" type="button" style="flex:1 1 auto">보정 되돌리기 (0)</button></div>
+  </div>
+  <p class="small">보정을 바꾸면 이미 잰 기록의 숫자도 함께 다시 계산됩니다.</p>
+</section>
+
+</main>
+
+<aside class="side" id="side">
+  <!-- 광고 자리 ② PC 측정기 카드 바로 위 320×50 · 좁은 화면에서는 숨깁니다 -->
+  <div class="ad-slot" id="ad-side"></div>
+
+  <section class="card pv" id="pvCard">
+    <h2><span>지금 소음</span><span class="pvinfo" id="pvInfo">A특성 · 빠름</span></h2>
+    <div class="meter idle" id="meter">
+      <div class="dbrow"><span id="dbNum">–</span><span class="dbu">dB<i>(A)</i></span></div>
+      <div id="dbLabel" aria-live="off"><span>시작을 누르고 마이크를 허용하세요</span></div>
+      <div class="scale" aria-hidden="true"><div class="fill" id="scFill"></div><div class="lim hide" id="scLim"></div><div class="mx hide" id="scMax"></div><div class="mk" id="scMk" style="left:0"></div></div>
+      <div class="ticks" aria-hidden="true"><span style="left:0%">20</span><span style="left:20%">40</span><span style="left:40%">60</span><span style="left:60%">80</span><span style="left:80%">100</span><span style="left:100%">120</span></div>
+      <div class="stats">
+        <div><b>평균(Leq)</b><span id="stLeq">–</span></div>
+        <div><b>최대</b><span id="stMax">–</span></div>
+        <div><b>최소</b><span id="stMin">–</span></div>
+        <div><b>측정 시간</b><span id="stTime">0:00</span></div>
+      </div>
+    </div>
+    <div class="note bad hide" id="clipWarn">소리가 너무 커서 마이크가 감당하지 못했습니다(찌그러짐). 이 구간은 <b>실제보다 낮게</b> 나왔을 수 있습니다.</div>
+    <button class="play" id="startBtn" type="button" style="margin-top:12px"><span class="ic" id="startIc">🎤</span><span id="startTxt">측정 시작</span></button>
+
+    <div class="gtabs"><span class="t" id="graphCap">최근 1분 · 굵은 선 = 순간 소음</span>
+      <div class="gsw" id="viewSw"><button type="button" data-v="1m">최근 1분</button><button type="button" data-v="all">전체</button></div></div>
+    <div class="graph"><canvas id="graph" aria-label="소음 변화 그래프"></canvas></div>
+
+    <div class="gtabs"><span class="t">높낮이별 소리 크기</span><span class="t" id="bandPeak"></span></div>
+    <div class="bands" id="bands" aria-hidden="true"></div>
+    <div class="bandcap"><span>← 낮은 소리 (쿵쿵)</span><span>높은 소리 (삐) →</span></div>
+    <p class="small" id="bandNote"></p>
+
+    <div class="note info" id="micMsg">마이크 소리는 <b>이 휴대폰·PC 안에서만</b> 숫자로 바꾸고, 녹음하거나 서버로 보내지 않습니다.</div>
+  </section>
+
+  <!-- 광고 자리 ④ 결과 카드 300×250 — 30초 이상 잰 뒤 멈췄을 때만 펼쳐지고, 화면을 덮지 않습니다.
+       닫기는 카드 머리(광고에서 멀리 떨어진 곳)에 둡니다 — 광고 안 닫기 버튼은 금지 -->
+  <section class="card hide" id="doneCard">
+    <h2><span id="doneTitle">측정을 마쳤습니다</span><button class="mini" id="doneHide" type="button">닫기</button></h2>
+    <p class="dmsg" id="doneMsg"></p>
+    <ol class="dsteps" id="doneSteps"></ol>
+    <div id="doneAd"><span class="ad-lab">광고</span><div class="ad-slot" id="ad-done"></div></div>
+  </section>
+
+</aside>
+</div>
+
+<!-- ══════════ 설명 ══════════ -->
+<section class="card">
+  <h2><span>이럴 때 씁니다</span></h2>
+  <ul class="use">
+    <li><b>윗집 발소리가 법 기준을 넘는지 궁금할 때</b>
+      <span class="d"><b>층간소음 · 발소리</b>로 1시간 이상 켜 두면 1분 등가소음도의 최고값과, 최고소음도가 기준을 넘은 횟수를 법령 기준(주간 39·57dB, 야간 34·52dB)과 나란히 보여 줍니다.</span></li>
+    <li><b>아랫집이 "TV 소리가 크다"고 할 때</b>
+      <span class="d">아랫집 거실에서 <b>층간소음 · TV·음악</b>으로 재면 5분 등가소음도를 공기전달 소음 기준(주간 45, 야간 40dB)과 비교합니다. 우리 집에서 볼륨을 바꿔 가며 확인해 보세요.</span></li>
+    <li><b>공사장·도로·가게 음악이 얼마나 시끄러운지 남겨 두고 싶을 때</b>
+      <span class="d"><b>일반 소음</b>에서 기록 기준(예: 70dB)을 정하면 넘을 때마다 시각과 크기가 쌓이고, 1초 단위 기록을 CSV로 저장할 수 있습니다.</span></li>
+    <li><b>공부방·사무실·카페가 집중하기에 조용한지</b>
+      <span class="d">평균(Leq)이 40dB 안팎이면 도서관, 60dB이면 보통 대화 수준입니다. 아래 <b>소리 크기 비교표</b>에서 지금 줄이 칠해집니다.</span></li>
+    <li><b>공기청정기·선풍기·청소기 소음을 비교할 때</b>
+      <span class="d">같은 자리·같은 거리(예: 1m)에서 30초씩 재고 평균을 비교하세요. 절대 숫자보다 <b>같은 기기로 잰 차이</b>가 훨씬 믿을 만합니다.</span></li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2><span>소리 크기 비교표</span><span id="refCur" style="color:var(--accent);letter-spacing:0"></span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>크기</th><th>비슷한 소리 (대략)</th><th>느낌</th></tr></thead>
+      <tbody id="refTbody">
+        <tr data-lo="0" data-hi="25"><td class="num"><span class="dot" style="background:var(--l1)"></span>20dB</td><td>시계 초침, 나뭇잎 스치는 소리</td><td>거의 안 들림</td></tr>
+        <tr data-lo="25" data-hi="35"><td class="num"><span class="dot" style="background:var(--l1)"></span>30dB</td><td>한밤의 교외, 속삭이는 소리</td><td>아주 조용함</td></tr>
+        <tr data-lo="35" data-hi="45"><td class="num"><span class="dot" style="background:var(--l1)"></span>40dB</td><td>도서관, 낮의 조용한 주택가</td><td>조용함</td></tr>
+        <tr data-lo="45" data-hi="55"><td class="num"><span class="dot" style="background:var(--l2)"></span>50dB</td><td>조용한 사무실</td><td>보통</td></tr>
+        <tr data-lo="55" data-hi="65"><td class="num"><span class="dot" style="background:var(--l2)"></span>60dB</td><td>보통 대화</td><td>보통 ~ 약간 시끄러움</td></tr>
+        <tr data-lo="65" data-hi="75"><td class="num"><span class="dot" style="background:var(--l3)"></span>70dB</td><td>전화벨, 시끄러운 사무실</td><td>시끄러움</td></tr>
+        <tr data-lo="75" data-hi="85"><td class="num"><span class="dot" style="background:var(--l3)"></span>80dB</td><td>철로 옆, 지하철 안</td><td>매우 시끄러움</td></tr>
+        <tr data-lo="85" data-hi="95"><td class="num"><span class="dot" style="background:var(--l4)"></span>90dB</td><td>소음이 심한 공장 안</td><td>오래 들으면 귀에 무리</td></tr>
+        <tr data-lo="95" data-hi="105"><td class="num"><span class="dot" style="background:var(--l4)"></span>100dB</td><td>열차가 지나갈 때 철로 옆</td><td>귀가 아픔</td></tr>
+        <tr data-lo="105" data-hi="115"><td class="num"><span class="dot" style="background:var(--l4)"></span>110dB</td><td>바로 옆의 자동차 경적</td><td>짧게도 위험</td></tr>
+        <tr data-lo="115" data-hi="200"><td class="num"><span class="dot" style="background:var(--l4)"></span>120dB</td><td>가까운 곳의 전투기 이착륙</td><td>통증</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">흔히 쓰이는 예시를 정리한 것이라 같은 소리라도 거리·공간에 따라 10dB 이상 달라집니다. dB은 <b>10 오르면 에너지가 10배</b>, 사람 귀에는 대략 <b>두 배 크게</b> 들립니다. 사업장에서는 하루 8시간 기준 <b>85dB 이상</b>을 소음작업으로 봅니다(산업안전보건기준에 관한 규칙).</p>
+</section>
+
+<section class="card">
+  <h2><span>층간소음 기준 (법령 원문)</span></h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>구분</th><th>무엇으로 재나</th><th>주간<br>06~22시</th><th>야간<br>22~06시</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="2"><b>직접충격 소음</b><i>뛰기·걷기 등</i></td><td>1분간 등가소음도 (Leq)</td><td class="num">39dB</td><td class="num">34dB</td></tr>
+        <tr><td>최고소음도 (Lmax)<i>1시간에 3회 이상 넘으면 초과</i></td><td class="num">57dB</td><td class="num">52dB</td></tr>
+        <tr><td><b>공기전달 소음</b><i>TV·음향기기 등</i></td><td>5분간 등가소음도 (Leq)</td><td class="num">45dB</td><td class="num">40dB</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="small">「공동주택 층간소음의 범위와 기준에 관한 규칙」 별표(2023. 1. 2. 개정 · 1분 등가소음도가 43·38에서 39·34로 강화). <b>2005년 6월 30일 이전에 사업승인</b>을 받은 공동주택(건축허가 공동주택 포함)은 직접충격 소음 기준에 <b>2025년부터 2dB</b>(2024년까지는 5dB)을 더합니다. 욕실·화장실·다용도실의 급수·배수 소리는 층간소음에 들어가지 않습니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>제대로 재는 법 (공정시험기준 따라 하기)</span></h2>
+  <ol class="steps">
+    <li><b>피해를 받는 방, 소리가 가장 커 보이는 곳에 둡니다</b>
+      <span class="d">바닥에서 <b>1.2~1.5m 높이</b>, 벽·가구에서 <b>1m 이상</b>, 닫힌 창문에서 <b>1.5m 이상</b> 떨어진 곳. 방이 좁으면 방 한가운데. 삼각대나 높은 선반에 세우고, 손에 들 때는 몸에서 0.5m 떨어뜨립니다.</span></li>
+    <li><b>바깥 창문·현관은 닫고, 방문은 열어 둡니다</b>
+      <span class="d">욕실·화장실·다용도실·발코니 문은 닫습니다. 냉장고·시계 알람처럼 집 안에서 나는 소리는 멀리 떨어뜨리고, 재는 동안 집 안에서 움직이지 않습니다.</span></li>
+    <li><b>소리가 잦은 시간에 1시간 이상 이어서 켜 둡니다</b>
+      <span class="d">1분 등가소음도는 그중 <b>가장 큰 1분</b>, 최고소음도는 <b>1시간 동안 기준을 넘은 횟수</b>(1초 안에 이어진 것은 1회)로 봅니다. 화면이 꺼지면 측정이 멈추므로 충전기를 꽂아 두세요.</span></li>
+    <li><b>소리가 없을 때 5분을 따로 재 둡니다</b>
+      <span class="d">배경소음입니다. 측정값이 배경소음보다 10dB 넘게 크면 그대로, 3~9.9dB 크면 보정표만큼 빼고, 3dB보다 작으면 「배경소음 미만」으로 봅니다.</span></li>
+  </ol>
+  <p class="small">환경부 「소음·진동 공정시험기준 ES 03305.1 공동주택 내 층간소음 측정방법」을 쉬운 말로 옮긴 것입니다. 공식 측정은 <b>등급 2 이상 소음계</b>로 해야 하고, 휴대폰 측정값은 상황을 파악하는 참고 자료입니다. 상담·현장 측정은 <b>층간소음 이웃사이센터(1661-2642, 평일 9~18시)</b>에 신청할 수 있습니다.</p>
+</section>
+
+<section class="card">
+  <h2><span>자주 묻는 질문</span></h2>
+
+  <details class="faq">
+    <summary>휴대폰으로 재도 정확한가요?</summary>
+    <p>계산 방식은 소음계와 같습니다 — 귀의 감도에 맞춘 <b>A특성 보정</b>, 0.125초 <b>빠름(Fast)</b> 반응, 에너지 평균인 <b>등가소음도</b>. 하지만 휴대폰 마이크는 기기마다 감도가 달라 <b>보정 전에는 ±5~10dB</b>까지 어긋날 수 있습니다.
+      기본값은 안드로이드 기기의 녹음 감도 규격(90dB 소리 → 정해진 신호 크기)에 맞춘 값이라, 아이폰·PC 마이크는 더 벗어날 수 있습니다. 소음계나 측정 앱과 한 번 나란히 재서 <b>보정 · 내 기기 맞추기</b>에 숫자를 넣으면 크게 좋아집니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>조용한 밤에 30dB 아래로 안 내려가요</summary>
+    <p>휴대폰 마이크에도 <b>자체 잡음</b>이 있어, 아주 조용한 방에서는 실제보다 높게 나옵니다(흔히 25~35dB 근처에서 멈춤). 야간 발소리 기준이 34dB이라 이 영역에서는 판정이 흔들릴 수 있습니다.
+      이럴 땐 절대값보다 <b>쿵 소리가 날 때 튀어 오르는 크기</b>(최고소음도 52dB)를 보는 편이 낫고, 정확한 판단은 이웃사이센터 현장 측정으로 받으세요.</p>
+  </details>
+
+  <details class="faq">
+    <summary>평균(Leq)과 최대는 무엇이 다른가요?</summary>
+    <p><b>평균(등가소음도, Leq)</b>은 들쭉날쭉한 소리를 같은 에너지의 일정한 소리로 바꾼 값입니다. 숫자의 산술 평균이 아니라 에너지 평균이라, 큰 소리가 잠깐만 나도 평균이 꽤 오릅니다.
+      <b>최대(최고소음도, Lmax)</b>는 빠름(Fast) 반응으로 잰 가장 큰 순간 값입니다. 발소리처럼 짧게 쿵 하는 소리는 최대에, TV처럼 계속되는 소리는 평균에 잘 드러납니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>녹음 파일로 남길 수는 없나요?</summary>
+    <p>이 도구는 소리를 <b>숫자로만</b> 바꾸고 녹음하지 않습니다. 소리를 녹음하면 이웃의 대화까지 담길 수 있어, 남의 대화를 몰래 녹음하는 것은 통신비밀보호법 문제가 될 수 있기 때문입니다.
+      대신 <b>1초 단위 숫자 기록(CSV)</b>과 <b>결과 그림</b>을 저장해 날짜·시각별로 모아 두세요. 이웃사이센터 상담 때 언제 얼마나 시끄러웠는지 설명하는 데 도움이 됩니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>화면이 꺼지거나 다른 앱을 열면 어떻게 되나요?</summary>
+    <p>측정하는 동안에는 <b>화면이 꺼지지 않게</b> 요청합니다(최신 크롬·사파리). 그래도 휴대폰이 잠기거나 다른 앱으로 넘어가면 브라우저가 마이크를 멈춰 그 사이는 기록되지 않습니다 — 다시 돌아오면 이어서 잽니다. PC에서는 다른 탭을 봐도 계속 잽니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>마이크를 허용했는데 숫자가 움직이지 않아요</summary>
+    <p>① 통화·녹음·화상회의 앱이 마이크를 쓰고 있지 않은지 확인하세요. ② 네이버·카카오톡 앱 안 화면은 마이크를 막는 경우가 많습니다 — <b>크롬·사파리로 열어</b> 주세요.
+      ③ 블로그 글에 끼워 넣은 화면이면 <b>새 창</b>으로 여세요. ④ 휴대폰 설정에서 브라우저 앱의 마이크 권한이 꺼져 있으면 허용 창이 뜨지 않습니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>높낮이별 소리 크기는 무엇에 쓰나요?</summary>
+    <p>소리를 63Hz부터 8,000Hz까지 8칸으로 나눠 어디가 큰지 보여 줍니다. 발을 구르거나 뛰는 소리는 <b>왼쪽(63~250Hz, 낮은 소리)</b>이 크고, 말소리·TV는 가운데(500~2,000Hz), 알람·삐 소리는 오른쪽이 큽니다.
+      어떤 종류의 소리인지 가늠하는 참고용이며, 휴대폰 마이크는 아주 낮은 소리를 덜 잡습니다.</p>
+  </details>
+
+  <details class="faq">
+    <summary>이어폰·헤드폰 소리가 얼마나 큰지 잴 수 있나요?</summary>
+    <p>귀에 꽂은 이어폰의 소리 크기는 휴대폰 마이크로 제대로 잴 수 없습니다(귀 안 공간이 작아 전혀 다른 값이 나옵니다). 스피커·공연장·노래방처럼 <b>공간에 퍼지는 소리</b>를 재는 용도로 쓰세요.</p>
+  </details>
+</section>
+
+<section class="card" id="relCard">
+  <h2><span>같이 보면 좋은 도구</span></h2>
+  <div class="rel"><a href="https://hwj-hub.github.io/white_noise/" target="_blank" rel="noopener">백색소음 만들기</a><a href="https://hwj-hub.github.io/metronome_tuner/" target="_blank" rel="noopener">메트로놈·튜너</a><a href="https://hwj-hub.github.io/compass/" target="_blank" rel="noopener">나침반·수평계</a><a href="https://hwj-hub.github.io/moving_checklist/" target="_blank" rel="noopener">이사 준비 체크리스트</a><a href="https://hwj-hub.github.io/keyboard_test/" target="_blank" rel="noopener">키보드 테스트</a><a href="https://hwj-hub.github.io/eye_chart/" target="_blank" rel="noopener">시력검사표 만들기</a></div>
+</section>
+
+<!-- ══ 주의 문구 ══ -->
+<div class="nbx">
+  <div class="nbx-h"><span class="ic">!</span><span>쓰기 전에 확인하세요</span></div>
+  <ul>
+    <li><b>측정값은 참고용입니다.</b> 휴대폰·PC 마이크는 인증받은 소음계가 아니며, 기기·케이스·놓는 자리·주변 소리에 따라 몇 dB에서 10dB 넘게 달라질 수 있습니다.
+      이 도구의 판정은 법적 판정이 아니고, 분쟁 조정·소송·신고의 <b>공식 증거로 쓸 수 없습니다.</b></li>
+    <li><b>공식 측정은 따로 받으세요.</b> 층간소음은 층간소음 이웃사이센터(1661-2642)·관리사무소를 통해 등급 2 이상 소음계로 재야 공적인 자료가 됩니다.</li>
+    <li><b>이웃과 다툴 때 숫자만 들이밀지 마세요.</b> 직접 찾아가 항의하거나 보복 소음을 내는 것은 오히려 법적 문제가 될 수 있습니다. 관리사무소·이웃사이센터를 거치는 편이 안전합니다.</li>
+    <li><b>시끄러운 곳에 오래 머물지 마세요.</b> 85dB을 넘는 곳에 오래 있거나 100dB이 넘는 소리를 가까이서 들으면 청력이 상할 수 있습니다. 숫자를 확인하려고 소음원에 가까이 가지 마세요.</li>
+  </ul>
+  <p class="nbx-f">이 도구는 <b>있는 그대로 제공되며</b>, 측정값과 판정을 믿고 한 행동으로 생긴 분쟁·손해에 대해 <b>제작자와 운영자는 법적 책임을 지지 않습니다.</b> 마이크 소리는 녹음·저장·전송하지 않습니다.</p>
+</div>
+
+<footer>
+  <b>데시벨 측정기</b> · 설치 없이 브라우저에서<br>
+  IEC 61672 A특성 필터(쌍선형 변환)·빠름(Fast) 0.125초 시간 가중을 Web Audio 로 직접 계산 · 외부 라이브러리 없음<br>
+  마이크 소리는 어디에도 녹음·전송되지 않으며, 페이지를 연 뒤에는 인터넷 없이도 동작합니다.
+</footer>
+</div>
+
+<!-- 마이크가 막히는 브라우저에서 띄우는 창 — 앱 안(WebView)·블로그 글 안(iframe) -->
+<div class="iamodal" id="iaModal" role="dialog" aria-modal="true" aria-labelledby="iaTitle">
+  <div class="iasheet">
+    <div class="iaic" id="iaIc">🎤</div>
+    <h2 id="iaTitle">앱 안에서는 마이크가 막힐 수 있습니다</h2>
+    <p class="iap" id="iaDesc"></p>
+    <ol class="iasteps" id="iaSteps"></ol>
+    <button class="iabtn" id="iaGo2" type="button">크롬에서 열기</button>
+    <p class="iafine"><button type="button" id="iaStay">여기서 그냥 해 볼게요</button></p>
+  </div>
+</div>
+
+<!-- 광고 자리 ⑤ 하단 오버형 320×50(모바일) — 읽는 구간에서만 올라오고, 측정 중·입력 중·창이 열렸을 때는
+     내려가 있습니다. 바 높이만큼 본문 아래 여백을 늘려 아무것도 가리지 않습니다 -->
+<div id="anchor"><span class="amk">광고</span><div class="ad-slot" id="ad-anchor"></div>
+  <button class="axl" id="anchorX" type="button" aria-label="광고 닫기">✕</button></div>
+
+<!-- 모바일 하단 바 — 측정기 카드가 화면 밖일 때만 뜬다 -->
+<div id="mbar"><div class="in"><button class="k" id="mbarK" type="button">지금 소음<b id="mbarTxt">–</b></button><button class="go" id="mbarGo" type="button">🎤 측정 시작</button></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════
+   데시벨 측정기 — 라이브러리 없이 순수 JS (Web Audio + getUserMedia)
+
+   [소리 크기를 재는 방법 · 소음계와 같은 계산]
+     ① 마이크 신호에 A특성 필터(IEC 61672)를 건다. 아날로그 전달함수
+          H(s) = k·s⁴ / ((s+ω1)²(s+ω2)(s+ω3)(s+ω4)²),  f1 20.6 · f2 107.7 · f3 737.9 · f4 12194 Hz
+        를 극마다 주파수를 미리 휘게(prewarp) 한 쌍선형 변환으로 2차 필터 세 개로 옮기고, 1kHz 이득을 0dB 로 맞춘다.
+        48kHz 에서 IEC 표와의 차이는 10Hz~12.5kHz 에서 0.8dB 이내(등급 1 허용 범위 안).
+     ② 필터를 거친 값의 제곱을 두 갈래로 모은다.
+          · 합계 → 등가소음도(Leq, 에너지 평균)
+          · 시상수 0.125초 지수 평균 → 빠름(Fast) 순간값, 그 최댓값이 최고소음도(Lmax)
+     ③ dB = 10·log10(평균 제곱) + 보정값. 기본 보정값 112.4 는 안드로이드 호환성 규격(CDD)의
+        「1kHz 90dB SPL 소리가 16비트 RMS 2500」(= −22.35 dBFS)에서 나온 값이다. 기기마다 달라 사용자가 맞춘다.
+   계산은 오디오 스레드(AudioWorklet)에서 하고 0.1초마다 합계만 넘긴다. AudioWorklet 이 없으면
+   ScriptProcessor 로 같은 코드를 돌린다. 기록은 「보정 전 평균 제곱」으로 남겨 보정을 바꾸면 전부 다시 계산된다.
+
+   [층간소음 판정 · 소음·진동 공정시험기준 ES 03305.1]
+     직접충격: 1분 등가소음도 중 가장 큰 값 / 최고소음도가 1시간에 3회 이상 기준 초과(1초 안에 이어지면 1회)
+     공기전달: 5분 등가소음도 중 가장 큰 값
+     배경소음 보정: 차이 10dB 이상 그대로 · 3~9.9dB 보정표(= 10·log10(1−10^(−d/10))) · 3dB 미만 판정 불가
+     평가소음도는 소수점 첫째 자리에서 반올림해 기준과 비교한다(기준보다 크면 초과).
+   ════════════════════════════════════════════════════════════ */
+
+/* ── 짧은 도우미 ───────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const r1 = v => Math.round(v * 10) / 10;
+const f1 = v => isFinite(v) ? r1(v).toFixed(1) : '–';
+let toastT = 0;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2800);
+}
+const pad2 = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+const hms = t => { const d = new Date(t); return hm(t) + ':' + pad2(d.getSeconds()); };
+const ymd = t => { const d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); };
+function dur(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  return h ? h + ':' + pad2(m) + ':' + pad2(s) : m + ':' + pad2(s);
+}
+function durKo(sec){
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60;
+  const t = ((h ? h + '시간 ' : '') + (m ? m + '분 ' : '') + (!h && s ? s + '초' : '')).trim();
+  return t || '0초';
+}
+function numOf(el){ const v = parseFloat(String(el.value).replace(/[^0-9.\-]/g, '')); return isFinite(v) ? v : null; }
+
+/* ── 설정 저장(이 브라우저에만) ─────────────────────────── */
+const KEY = 'decibel_meter_v1';
+const DEF = {pur: 'general', per: 'auto', old: false, cal: 0, thr: 70, view: '1m'};
+const S = (() => {
+  const d = Object.assign({}, DEF);
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (o && typeof o === 'object') for (const k in d) if (k in o && typeof o[k] === typeof d[k]) d[k] = o[k];
+  } catch (e) {}
+  if (!/^(general|impact|air)$/.test(d.pur)) d.pur = 'general';
+  if (!/^(auto|day|night)$/.test(d.per)) d.per = 'auto';
+  if (!/^(1m|all)$/.test(d.view)) d.view = '1m';
+  d.cal = clamp(Math.round((+d.cal || 0) * 2) / 2, -30, 30);
+  d.thr = clamp(+d.thr || 70, 20, 130);
+  return d;
+})();
+let saveT = 0;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300);
+}
+
+/* ── 보정 · 단위 바꾸기 ─────────────────────────────────── */
+const BASE = 112.4;
+const OFF = () => BASE + S.cal;
+const lv = ms => ms > 0 ? 10 * Math.log10(ms) + OFF() : -Infinity;   /* 평균 제곱 → dB(A) */
+const inv = db => Math.pow(10, (db - OFF()) / 10);                    /* dB(A) → 평균 제곱 */
+
+/* ── A특성 필터 + 빠름(Fast) — 오디오 스레드에서도 그대로 쓰도록 바깥 변수를 쓰지 않는다 ── */
+function dspFactory(fs){
+  const PI = Math.PI, K = 2 * fs;
+  const w = f => 2 * fs * Math.tan(PI * f / fs);
+  const a1 = w(20.598997), a2 = w(107.65265), a3 = w(737.86223), a4 = w(12194.217);
+  const fo = a => [K + a, a - K];
+  const mul = (p, q) => [p[0] * q[0], p[0] * q[1] + p[1] * q[0], p[1] * q[1]];
+  const sd = [K, -K], one = [1, 1];
+  const raw = [[mul(sd, sd), mul(fo(a1), fo(a1))], [mul(sd, sd), mul(fo(a2), fo(a3))], [mul(one, one), mul(fo(a4), fo(a4))]];
+  const B = new Float64Array(9), A = new Float64Array(6);
+  let hr = 1, hi = 0;
+  const wr = 2 * PI * 1000 / fs, c1 = Math.cos(wr), s1 = -Math.sin(wr), c2 = Math.cos(2 * wr), s2 = -Math.sin(2 * wr);
+  for (let k = 0; k < 3; k++) {
+    const b = raw[k][0], a = raw[k][1];
+    for (let j = 0; j < 3; j++) B[k * 3 + j] = b[j] / a[0];
+    A[k * 2] = a[1] / a[0]; A[k * 2 + 1] = a[2] / a[0];
+    const br = B[k * 3] + B[k * 3 + 1] * c1 + B[k * 3 + 2] * c2, bi = B[k * 3 + 1] * s1 + B[k * 3 + 2] * s2;
+    const ar = 1 + A[k * 2] * c1 + A[k * 2 + 1] * c2, ai = A[k * 2] * s1 + A[k * 2 + 1] * s2;
+    const d = ar * ar + ai * ai, qr = (br * ar + bi * ai) / d, qi = (bi * ar - br * ai) / d;
+    const nr = hr * qr - hi * qi; hi = hr * qi + hi * qr; hr = nr;
+  }
+  const g = 1 / Math.sqrt(hr * hr + hi * hi);
+  B[0] *= g; B[1] *= g; B[2] *= g;
+  const z = new Float64Array(6);
+  const alpha = 1 - Math.exp(-1 / (0.125 * fs));
+  const st = {ss: 0, n: 0, fmax: 0, fast: 0, peak: 0};
+  st.run = function(x){
+    let ss = st.ss, fmax = st.fmax, e = st.fast, pk = st.peak;
+    for (let i = 0; i < x.length; i++) {
+      let v = x[i];
+      const av = v < 0 ? -v : v; if (av > pk) pk = av;
+      for (let k = 0; k < 3; k++) {
+        const y = B[k * 3] * v + z[k * 2];
+        z[k * 2] = B[k * 3 + 1] * v - A[k * 2] * y + z[k * 2 + 1];
+        z[k * 2 + 1] = B[k * 3 + 2] * v - A[k * 2 + 1] * y;
+        v = y;
+      }
+      const p = v * v; ss += p; e += (p - e) * alpha; if (e > fmax) fmax = e;
+    }
+    if (!(e > 1e-30)) e = 0;      /* 아주 작은 수(denormal)가 쌓여 느려지지 않게 */
+    st.ss = ss; st.n += x.length; st.fmax = fmax; st.fast = e; st.peak = pk;
+  };
+  st.take = function(){
+    const r = {ss: st.ss, n: st.n, fmax: st.fmax, fast: st.fast, peak: st.peak};
+    st.ss = 0; st.n = 0; st.fmax = st.fast; st.peak = 0;
+    return r;
+  };
+  return st;
+}
+const WORKLET_SRC = 'const dspFactory = ' + dspFactory.toString() + ';\n' +
+  'class DbMeter extends AudioWorkletProcessor {\n' +
+  '  constructor(){ super(); this.d = dspFactory(sampleRate); this.blk = Math.round(sampleRate / 10); }\n' +
+  '  process(inputs){ const c = inputs[0] && inputs[0][0];\n' +
+  '    if (c) { this.d.run(c); if (this.d.n >= this.blk) this.port.postMessage(this.d.take()); }\n' +
+  '    return true; }\n' +
+  '}\nregisterProcessor("db-meter", DbMeter);';
+
+/* A특성 이득(선형 전력) — 높낮이별 막대용 */
+function aw2(f){
+  const f2 = f * f;
+  const ra = 148840000 * f2 * f2 / ((f2 + 424.36) * Math.sqrt((f2 + 11599.29) * (f2 + 544496.41)) * (f2 + 148840000));
+  const g = ra * 1.2589;   /* +2.00dB → 1kHz 0dB */
+  return g * g;
+}
+
+/* ════════════════════════════════════════════════════════════
+   측정 상태와 기록
+     secE/secM/secT : 1초마다 평균 제곱 · Fast 최댓값 · 시작 시각
+     deciM/deciT    : 0.1초마다 Fast 최댓값 · 시각 (최고소음도 횟수 세기용 — 1초 안에 이어지면 1회)
+     recent         : 최근 60초(0.1초 단위) — 그래프
+   ════════════════════════════════════════════════════════════ */
+class Grow {
+  constructor(T){ this.T = T; this.a = new T(4096); this.n = 0; }
+  push(v){ if (this.n === this.a.length) { const b = new this.T(this.a.length * 2); b.set(this.a); this.a = b; } this.a[this.n++] = v; }
+  clear(){ this.n = 0; }
+}
+const M = {
+  on: false, busy: false, ctx: null, stream: null, src: null, node: null, an: null, sink: null, fd: null,
+  secE: [], secM: [], secT: [], deciM: new Grow(Float32Array), deciT: new Grow(Float64Array),
+  bSS: 0, bN: 0, bMax: 0, bT0: 0, recent: [], fast: 0, lastRep: 0, zeroSince: 0,
+  clipUntil: 0, clipped: false, runStart: 0, runSecs0: 0, bgRec: null, bgRaw: null, saved: true
+};
+const secCount = () => M.secE.length;
+
+function onReport(r){
+  const now = Date.now();
+  if (!M.on) return;
+  if (M.lastRep && now - M.lastRep > 3000) toast('화면이 꺼졌거나 다른 앱에 있던 ' + durKo((now - M.lastRep) / 1000) + ' 동안은 기록되지 않았습니다');
+  M.lastRep = now;
+  const e = r.n ? r.ss / r.n : 0;
+  M.fast = r.fast;
+  M.recent.push({e, f: r.fmax, t: now});
+  if (M.recent.length > 600) M.recent.splice(0, M.recent.length - 600);
+  M.deciM.push(r.fmax); M.deciT.push(now);
+  if (r.peak >= 0.985) { M.clipUntil = now + 4000; M.clipped = true; }
+  /* 1초 칸 */
+  if (!M.bN) M.bT0 = now - 100;
+  M.bSS += r.ss; M.bN += r.n; if (r.fmax > M.bMax) M.bMax = r.fmax;
+  const fs = M.ctx ? M.ctx.sampleRate : 48000;
+  if (M.bN >= fs) flushSec();
+  /* 배경소음 5분 */
+  if (M.bgRec) {
+    M.bgRec.ss += r.ss; M.bgRec.n += r.n;
+    if (M.bgRec.n >= 300 * fs) {
+      M.bgRaw = M.bgRec.ss / M.bgRec.n; M.bgRec = null;
+      $('bgIn').value = f1(lv(M.bgRaw));
+      toast('배경소음을 5분 재서 ' + f1(lv(M.bgRaw)) + ' dB 로 넣었습니다');
+      bgUI(); judgeUI();
+    }
+  }
+  /* 앱 안 화면 중에는 권한 창 없이 「완전한 무음」만 넘겨주는 곳이 있다 — 6초 내내 0 이면 막힌 것으로 본다 */
+  if (r.ss === 0 && r.peak === 0) {
+    if (!M.zeroSince) M.zeroSince = now;
+    else if (now - M.zeroSince > 6000 && !M.zeroWarned) {
+      M.zeroWarned = true;
+      if (IA.on) { stop(true); openBlock('inapp-failed'); return; }
+      micMsg('warn', '마이크에서 소리가 <b>전혀</b> 들어오지 않습니다. 다른 앱이 마이크를 쓰고 있거나, 기기 설정에서 마이크가 꺼져 있을 수 있습니다.');
+    }
+  } else M.zeroSince = 0;
+  UI.dirty = true;
+}
+function flushSec(){
+  if (!M.bN) return;
+  M.secE.push(M.bSS / M.bN); M.secM.push(M.bMax); M.secT.push(M.bT0);
+  M.bSS = 0; M.bN = 0; M.bMax = 0;
+  M.saved = false;
+  if (secCount() % 60 === 0) logUI();
+  UI.secDirty = true;
+}
+
+/* ── 기준 ─────────────────────────────────────────────── */
+function isNight(t){
+  if (S.per === 'night') return true;
+  if (S.per === 'day') return false;
+  const h = new Date(t).getHours();
+  return h >= 22 || h < 6;
+}
+function limits(t){
+  const n = isNight(t), add = S.old ? 2 : 0;
+  return {night: n, leq1: (n ? 34 : 39) + add, lmax: (n ? 52 : 57) + add, leq5: n ? 40 : 45};
+}
+/* 배경소음 보정 — 측정소음도(dB) → {v: 대상소음도, tag} */
+function bgFix(meas){
+  if (M.bgRaw === null || !isFinite(meas)) return {v: meas, tag: ''};
+  const bg = r1(lv(M.bgRaw)), d = r1(r1(meas) - bg);
+  if (d >= 10) return {v: meas, tag: '배경 영향 없음'};
+  if (d >= 3) { const k = r1(10 * Math.log10(1 - Math.pow(10, -d / 10))); return {v: meas + k, tag: '배경 보정 ' + k.toFixed(1)}; }
+  return {v: null, tag: '배경소음 미만'};
+}
+/* n초 묶음(1분·5분) — 처음부터 이어지는 구간, 다 찬 것만 */
+function blocks(n){
+  const out = [], E = M.secE, X = M.secM, T = M.secT;
+  for (let s = 0; s + n <= E.length; s += n) {
+    let sum = 0, mx = 0;
+    for (let i = s; i < s + n; i++) { sum += E[i]; if (X[i] > mx) mx = X[i]; }
+    out.push({t: T[s], e: sum / n, m: mx});
+  }
+  return out;
+}
+/* 기준을 넘은 큰 소리(0.1초 단위) — 앞의 초과에서 1초 안에 다시 넘으면 같은 1회 */
+function events(limitDb){
+  const out = [], a = M.deciM.a, ta = M.deciT.a, n = M.deciM.n;
+  let cur = null, last = 0;
+  for (let i = 0; i < n; i++) {
+    const L = lv(a[i]), lim = limitDb(ta[i]);
+    if (L > lim) {
+      if (cur && ta[i] - last <= 1000) { if (L > cur.peak) cur.peak = L; }
+      else { cur = {t: ta[i], peak: L, lim}; out.push(cur); }
+      last = ta[i];
+    }
+  }
+  return out;
+}
+/* 판정 계산 — 화면 카드와 결과 그림이 함께 쓴다 */
+function evaluate(){
+  const sec = secCount(), R = {sec, rows: [], over: null, summary: ''};
+  const totalE = M.secE.reduce((a, b) => a + b, 0);
+  R.leq = sec ? lv(totalE / sec) : -Infinity;
+  let mx = 0; for (let i = 0; i < M.secM.length; i++) if (M.secM[i] > mx) mx = M.secM[i];
+  R.max = lv(mx);
+  R.min = sec ? lv(Math.min.apply(null, M.secE.length > 60000 ? M.secE.slice(-60000) : M.secE)) : -Infinity;
+
+  if (S.pur === 'general') {
+    const ev = events(() => S.thr);
+    R.events = ev;
+    R.rows.push({k: '평균 (등가소음도)', i: '측정한 동안 소리 에너지의 평균', v: R.leq, s: sec ? refName(R.leq) + ' 정도' : '', cls: sec ? 'ok' : 'wait'});
+    R.rows.push({k: '최대 (빠름)', i: '가장 컸던 순간', v: R.max, s: sec ? refName(R.max) + ' 정도' : '', cls: sec ? 'ok' : 'wait'});
+    R.rows.push({k: '기록 기준 ' + S.thr + 'dB 넘은 횟수', i: '1초 안에 다시 넘으면 1회로 셈', v: ev.length, unit: '회',
+      s: ev.length ? '마지막 ' + hms(ev[ev.length - 1].t) + ' · ' + f1(ev[ev.length - 1].peak) + 'dB' : (sec ? '아직 없음' : ''), cls: ev.length ? 'over' : (sec ? 'ok' : 'wait')});
+    R.summary = sec ? '평균 ' + f1(R.leq) + 'dB · 최대 ' + f1(R.max) + 'dB · ' + S.thr + 'dB 넘은 횟수 ' + ev.length + '회' : '';
+    return R;
+  }
+  if (S.pur === 'impact') {
+    const mins = blocks(60);
+    let worst = null, overN = 0;
+    mins.forEach(b => {
+      const lim = limits(b.t).leq1, meas = lv(b.e), fx = bgFix(meas);
+      const ev = fx.v === null ? null : Math.round(fx.v);
+      if (ev !== null && ev > lim) overN++;
+      const score = fx.v === null ? -999 : fx.v - lim;
+      if (!worst || score > worst.score) worst = {b, lim, meas, fx, ev, score};
+    });
+    if (!worst) R.rows.push({k: '1분 등가소음도 (가장 큰 1분)', i: '주간 39 · 야간 34dB', v: null, s: '1분 이상 재면 나옵니다.', cls: 'wait'});
+    else R.rows.push({k: '1분 등가소음도 (가장 큰 1분)', i: hm(worst.b.t) + '부터 1분 · 기준 ' + worst.lim + 'dB(' + (limits(worst.b.t).night ? '야간' : '주간') + ')',
+      v: worst.meas, s: (worst.fx.tag ? worst.fx.tag + ' → ' : '') + (worst.ev === null ? '배경소음과 차이가 작아 판정할 수 없습니다'
+        : '평가 ' + worst.ev + 'dB · ' + (overN ? '기준 초과 (' + overN + '개 구간)' : '기준 이하')),
+      cls: worst.ev === null ? 'wait' : overN ? 'over' : 'ok'});
+    /* 최고소음도 — 가장 많이 넘은 1시간 */
+    const ev = events(t => limits(t).lmax).filter(x => { const fx = bgFix(x.peak); return fx.v !== null && Math.round(fx.v) > x.lim; });
+    R.events = ev;
+    let best = [], j = 0;
+    for (let i = 0; i < ev.length; i++) {
+      while (ev[i].t - ev[j].t >= 3600000) j++;
+      if (i - j + 1 > best.length) best = ev.slice(j, i + 1);
+    }
+    const top = best.slice().sort((x, y) => y.peak - x.peak).slice(0, 3);
+    const lmaxOver = best.length >= 3;
+    R.rows.push({k: '최고소음도 기준을 넘은 횟수', i: '가장 많았던 1시간 · 기준 주간 57 · 야간 52dB' + (S.old ? '(+2)' : ''), v: best.length, unit: '회',
+      s: best.length ? (lmaxOver ? '1시간에 3회 이상 → 기준 초과' : '3회 미만 → 기준 이하') + ' · 큰 순서 ' + top.map(x => f1(x.peak)).join(', ') + 'dB'
+        : (sec >= 1 ? '기준을 넘은 큰 소리가 없습니다' : ''), cls: lmaxOver ? 'over' : sec ? 'ok' : 'wait'});
+    R.over = (worst && worst.ev !== null && overN > 0) || lmaxOver;
+    R.summary = worst ? '1분 등가 최고 ' + f1(worst.meas) + 'dB(기준 ' + worst.lim + ') · 최고소음도 초과 ' + best.length + '회/1시간' : '';
+    return R;
+  }
+  /* 공기전달 */
+  const fives = blocks(300);
+  let worst = null, overN = 0;
+  fives.forEach(b => {
+    const lim = limits(b.t).leq5, meas = lv(b.e), fx = bgFix(meas);
+    const ev = fx.v === null ? null : Math.round(fx.v);
+    if (ev !== null && ev > lim) overN++;
+    const score = fx.v === null ? -999 : fx.v - lim;
+    if (!worst || score > worst.score) worst = {b, lim, meas, fx, ev, score};
+  });
+  if (!worst) {
+    const done = sec % 300;
+    R.rows.push({k: '5분 등가소음도 (가장 큰 5분)', i: '주간 45 · 야간 40dB', v: null, s: '5분 이상 재면 나옵니다 (' + dur(sec) + ' / 5:00).', cls: 'wait'});
+    void done;
+  } else R.rows.push({k: '5분 등가소음도 (가장 큰 5분)', i: hm(worst.b.t) + '부터 5분 · 기준 ' + worst.lim + 'dB(' + (limits(worst.b.t).night ? '야간' : '주간') + ')',
+    v: worst.meas, s: (worst.fx.tag ? worst.fx.tag + ' → ' : '') + (worst.ev === null ? '배경소음과 차이가 작아 판정할 수 없습니다'
+      : '평가 ' + worst.ev + 'dB · ' + (overN ? '기준 초과 (' + overN + '개 구간)' : '기준 이하')),
+    cls: worst.ev === null ? 'wait' : overN ? 'over' : 'ok'});
+  let cur5 = null;
+  if (sec) { const s0 = Math.max(0, sec - 300); let sum = 0; for (let i = s0; i < sec; i++) sum += M.secE[i]; cur5 = lv(sum / (sec - s0)); }
+  R.rows.push({k: '최근 5분 평균', i: '지금 소리가 이어진다면', v: cur5, s: sec < 300 && sec ? '아직 5분이 안 됐습니다' : '', cls: sec ? 'ok' : 'wait'});
+  R.over = !!(worst && worst.ev !== null && overN > 0);
+  R.summary = worst ? '5분 등가 최고 ' + f1(worst.meas) + 'dB(기준 ' + worst.lim + ')' : '';
+  return R;
+}
+
+/* ── 소리 크기 이름 ────────────────────────────────────── */
+const REF = [[25, '시계 초침·나뭇잎 소리'], [35, '한밤의 교외·속삭임'], [45, '도서관·조용한 주택가'], [55, '조용한 사무실'], [65, '보통 대화'],
+  [75, '전화벨·시끄러운 사무실'], [85, '지하철 안·철로 옆'], [95, '시끄러운 공장 안'], [105, '열차 지나가는 철로 옆'], [115, '바로 옆 자동차 경적'], [999, '전투기 이착륙 근처']];
+const refName = db => (REF.find(r => db < r[0]) || REF[REF.length - 1])[1];
+const lvClass = db => db < 50 ? 'lv1' : db < 70 ? 'lv2' : db < 85 ? 'lv3' : 'lv4';
+
+/* ════════════════════════════════════════════════════════════
+   화면
+   ════════════════════════════════════════════════════════════ */
+const UI = {dirty: false, secDirty: false, lastNum: 0, lastGraph: 0, lastBand: 0, disp: null, peakHold: null};
+const pos = db => clamp((db - 20) / 100, 0, 1) * 100;
+
+function meterUI(now){
+  const m = $('meter');
+  if (!M.on && !secCount()) {
+    m.className = 'meter idle';
+    $('dbNum').textContent = '–';
+    $('dbLabel').innerHTML = '<span>시작을 누르고 마이크를 허용하세요</span>';
+    $('scMk').style.left = '0%'; $('scFill').style.width = '100%';
+    $('scMax').classList.add('hide');
+    ['stLeq', 'stMax', 'stMin'].forEach(id => $(id).textContent = '–');
+    $('stTime').textContent = '0:00';
+    return;
+  }
+  const cur = M.on ? lv(M.fast) : null;
+  if (M.on && isFinite(cur)) {
+    m.className = 'meter ' + lvClass(cur);
+    if (now - UI.lastNum > 220) {
+      UI.lastNum = now;
+      const v = r1(cur), ip = Math.floor(v), fr = Math.round((v - ip) * 10);
+      $('dbNum').innerHTML = ip + '<small>.' + fr + '</small>';
+      $('dbLabel').textContent = refName(cur) + ' 정도';
+    }
+    $('scMk').style.left = pos(cur) + '%';
+    $('scFill').style.width = (100 - pos(cur)) + '%';
+  } else if (!M.on) {
+    m.className = 'meter idle';
+    $('dbLabel').innerHTML = '<span>멈춤 · 다시 누르면 이어서 잽니다</span>';
+  }
+  const R = UI.stats;
+  if (R) {
+    $('stLeq').textContent = f1(R.leq); $('stMax').textContent = f1(R.max); $('stMin').textContent = f1(R.min);
+    if (isFinite(R.max)) { $('scMax').classList.remove('hide'); $('scMax').style.left = pos(R.max) + '%'; }
+  }
+  const partial = M.ctx && M.bN ? M.bN / M.ctx.sampleRate : 0;
+  $('stTime').textContent = dur(secCount() + partial);
+  $('clipWarn').classList.toggle('hide', !(M.on && now < M.clipUntil));
+}
+function statsCalc(){
+  /* 전체 합계는 1초 칸 + 아직 안 찬 칸 */
+  const sec = secCount();
+  let sum = 0, n = sec, mx = 0, mn = Infinity;
+  for (let i = 0; i < sec; i++) { sum += M.secE[i]; if (M.secM[i] > mx) mx = M.secM[i]; if (M.secE[i] < mn) mn = M.secE[i]; }
+  if (M.bN) { sum += M.bSS / M.bN * (M.bN / (M.ctx ? M.ctx.sampleRate : 48000)); n += M.bN / (M.ctx ? M.ctx.sampleRate : 48000); if (M.bMax > mx) mx = M.bMax; }
+  UI.stats = {leq: n ? lv(sum / n) : -Infinity, max: lv(mx), min: isFinite(mn) ? lv(mn) : -Infinity};
+}
+
+/* ── 그래프 ── */
+function cssv(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888'; }
+function graphLimits(){
+  const t = Date.now();
+  if (S.pur === 'impact') { const L = limits(t); return [[L.lmax, cssv('--danger'), '최고 ' + L.lmax], [L.leq1, cssv('--warn'), '1분 ' + L.leq1]]; }
+  if (S.pur === 'air') { const L = limits(t); return [[L.leq5, cssv('--danger'), '5분 ' + L.leq5]]; }
+  return [[S.thr, cssv('--danger'), '기록 ' + S.thr]];
+}
+function drawGraph(){
+  const cv = $('graph'), dpr = Math.min(3, window.devicePixelRatio || 1);
+  const W = Math.max(200, Math.round(cv.clientWidth * dpr)), H = Math.round(150 * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, W, H);
+  const padL = 30 * dpr, padB = 16 * dpr, padT = 6 * dpr, pw = W - padL - 6 * dpr, ph = H - padB - padT;
+  /* 값 모으기: [평균, 최대] 쌍의 배열(dB) */
+  let pts = [], span = '';
+  if (S.view === '1m') {
+    const r = M.recent;
+    for (let i = 0; i < r.length; i++) pts.push([lv(r[i].e), lv(r[i].f)]);
+    const need = 600;
+    pts = new Array(Math.max(0, need - pts.length)).fill(null).concat(pts);
+    span = '1m';
+  } else {
+    const n = secCount(), cols = Math.max(1, Math.min(n, Math.floor(pw / dpr / 1.5)));
+    for (let c = 0; c < cols; c++) {
+      const a = Math.floor(c * n / cols), b = Math.max(a + 1, Math.floor((c + 1) * n / cols));
+      let s = 0, mx = 0; for (let i = a; i < b; i++) { s += M.secE[i]; if (M.secM[i] > mx) mx = M.secM[i]; }
+      pts.push([lv(s / (b - a)), lv(mx)]);
+    }
+    span = 'all';
+  }
+  let hi = 100;
+  pts.forEach(p => { if (p && isFinite(p[1]) && p[1] > hi - 5) hi = Math.min(140, Math.ceil((p[1] + 8) / 10) * 10); });
+  const lo = 20;
+  const Y = db => padT + ph * (1 - clamp((db - lo) / (hi - lo), 0, 1));
+  g.font = (10 * dpr) + 'px system-ui,-apple-system,"Malgun Gothic",sans-serif';
+  g.fillStyle = cssv('--muted'); g.strokeStyle = cssv('--line'); g.lineWidth = 1;
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let d = lo; d <= hi; d += 20) {
+    const y = Math.round(Y(d)) + .5;
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(W - 6 * dpr, y); g.stroke();
+    g.fillText(String(d), padL - 5 * dpr, y);
+  }
+  /* 기준선 */
+  g.setLineDash([5 * dpr, 4 * dpr]); g.lineWidth = 1.5 * dpr; g.textAlign = 'left'; g.textBaseline = 'bottom';
+  graphLimits().forEach(([db, col, lab]) => {
+    if (db < lo || db > hi) return;
+    const y = Y(db); g.strokeStyle = col; g.fillStyle = col;
+    g.beginPath(); g.moveTo(padL, y); g.lineTo(W - 6 * dpr, y); g.stroke();
+    g.fillText(lab, padL + 4 * dpr, y - 2 * dpr);
+  });
+  g.setLineDash([]);
+  const N = pts.length;
+  if (N) {
+    const X = i => padL + (N === 1 ? pw : pw * i / (N - 1));
+    /* 평균: 옅은 면 */
+    const acc = cssv('--accent');
+    g.beginPath(); let open = false, firstX = 0, lastX = 0;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i]; if (!p || !isFinite(p[0])) continue;
+      const x = X(i), y = Y(p[0]);
+      if (!open) { g.moveTo(x, Y(lo)); g.lineTo(x, y); open = true; firstX = x; } else g.lineTo(x, y);
+      lastX = x;
+    }
+    if (open) { g.lineTo(lastX, Y(lo)); g.closePath(); g.globalAlpha = .22; g.fillStyle = acc; g.fill(); g.globalAlpha = 1; }
+    void firstX;
+    /* 최대(빠름): 굵은 선 */
+    g.beginPath(); open = false;
+    for (let i = 0; i < N; i++) {
+      const p = pts[i]; if (!p || !isFinite(p[1])) { open = false; continue; }
+      const x = X(i), y = Y(p[1]);
+      if (!open) { g.moveTo(x, y); open = true; } else g.lineTo(x, y);
+    }
+    g.strokeStyle = acc; g.lineWidth = 2 * dpr; g.lineJoin = 'round'; g.stroke();
+  }
+  /* 아래 글자 */
+  g.fillStyle = cssv('--muted'); g.textBaseline = 'alphabetic';
+  if (span === '1m') {
+    g.textAlign = 'left'; g.fillText('60초 전', padL, H - 3 * dpr);
+    g.textAlign = 'right'; g.fillText('지금', W - 6 * dpr, H - 3 * dpr);
+  } else if (secCount()) {
+    g.textAlign = 'left'; g.fillText(hm(M.secT[0]), padL, H - 3 * dpr);
+    g.textAlign = 'right'; g.fillText(hm(M.secT[secCount() - 1]), W - 6 * dpr, H - 3 * dpr);
+    g.textAlign = 'center'; g.fillText('전체 ' + durKo(secCount()), padL + pw / 2, H - 3 * dpr);
+  } else {
+    g.textAlign = 'center'; g.fillText('아직 기록이 없습니다', padL + pw / 2, H - 3 * dpr);
+  }
+}
+
+/* ── 높낮이별(옥타브) 막대 ── */
+const BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000];
+function buildBands(){
+  $('bands').innerHTML = BANDS.map(f => '<div><i></i><b>' + (f >= 1000 ? f / 1000 + 'k' : f) + '</b></div>').join('');
+}
+function bandsUI(){
+  const bars = $('bands').querySelectorAll('i');
+  if (!M.on || !M.an) { bars.forEach(b => b.style.height = '2%'); $('bandPeak').textContent = ''; $('bandNote').textContent = ''; return; }
+  const an = M.an, sr = M.ctx.sampleRate, n = an.frequencyBinCount;
+  if (!M.fd || M.fd.length !== n) M.fd = new Float32Array(n);
+  an.getFloatFrequencyData(M.fd);
+  const hz = sr / an.fftSize, E = BANDS.map(() => 0);
+  BANDS.forEach((fc, k) => {
+    const a = Math.max(1, Math.floor(fc / Math.SQRT2 / hz)), b = Math.min(n - 1, Math.ceil(fc * Math.SQRT2 / hz));
+    for (let i = a; i <= b; i++) { const d = M.fd[i]; if (d > -200) E[k] += Math.pow(10, d / 10) * aw2(i * hz); }
+  });
+  const tot = E.reduce((x, y) => x + y, 0);
+  const cur = lv(M.fast);
+  if (!(tot > 0) || !isFinite(cur)) { bars.forEach(b => b.style.height = '2%'); return; }
+  let best = 0;
+  E.forEach((e, k) => {
+    const db = cur + 10 * Math.log10(e / tot + 1e-12);
+    bars[k].style.height = clamp((db - (cur - 36)) / 36 * 100, 2, 100) + '%';
+    if (e > E[best]) best = k;
+  });
+  $('bandPeak').textContent = '가장 큰 칸 ' + (BANDS[best] >= 1000 ? BANDS[best] / 1000 + 'kHz' : BANDS[best] + 'Hz');
+  const low = (E[0] + E[1] + E[2]) / tot, mid = (E[3] + E[4] + E[5]) / tot, high = (E[6] + E[7]) / tot;
+  $('bandNote').textContent = cur < 30 ? '' : low > .5 ? '낮은 소리가 큰 편입니다 — 발소리·쿵쿵 소리, 차·환풍기 웅웅거림에 흔합니다.'
+    : high > .45 ? '높은 소리가 큰 편입니다 — 알람·기계음·물소리에 흔합니다.'
+    : mid > .5 ? '가운데가 큰 편입니다 — 말소리·TV·음악에 흔합니다.' : '여러 높이의 소리가 섞여 있습니다.';
+}
+
+/* ── 판정 카드 · 기록 표 ── */
+function judgeUI(){
+  const R = evaluate();
+  UI.lastEval = R;
+  $('judge').innerHTML = R.rows.map(r => {
+    const v = r.v === null || r.v === undefined ? '–' : r.unit ? r.v + '<small> ' + r.unit + '</small>' : isFinite(r.v) ? f1(r.v) + '<small> dB</small>' : '–';
+    return '<div class="jrow ' + (r.cls || '') + '"><div class="k">' + r.k + '<i>' + r.i + '</i></div><div class="v">' + v + '</div>' +
+      (r.s ? '<div class="s">' + r.s + '</div>' : '') + '</div>';
+  }).join('');
+  const sec = R.sec;
+  const floor = S.pur !== 'general';
+  $('progWrap').classList.toggle('hide', !floor);
+  $('prog').style.width = clamp(sec / 3600 * 100, 0, 100) + '%';
+  $('judgeHint').textContent = !sec ? (M.on ? '재는 중' : '측정 전') : floor ? (R.over ? '기준 초과' : sec < 3600 ? dur(sec) + ' / 1시간' : '기준 이하') : durKo(sec);
+  $('judgeHint').style.color = R.over ? 'var(--danger)' : '';
+  $('judgeNote').innerHTML = !floor ? '평균은 소리 에너지의 평균이라 숫자의 산술 평균보다 큽니다. 큰 소리 횟수는 <b>빠름(Fast)</b> 최댓값으로 셉니다.'
+    : (sec < 3600 ? '공식 방법은 <b>1시간 이상 이어서</b> 재는 것입니다. 1시간이 차면 막대가 가득 찹니다. ' : '1시간 넘게 쟀습니다. ') +
+      (isNight(Date.now()) ? '지금은 <b>야간 기준</b>' : '지금은 <b>주간 기준</b>') + '(시간대 ' + ({auto: '자동', day: '주간 고정', night: '야간 고정'})[S.per] + ')이 적용됩니다. ' +
+      '<b>참고용</b>이며 공식 판정이 아닙니다.';
+  UI.secDirty = false;
+}
+function logUI(){
+  const mins = blocks(60), tb = $('logBody');
+  const on = mins.length > 0 || secCount() > 0;
+  ['csvBtn', 'pngBtn', 'clearBtn'].forEach(id => $(id).disabled = !secCount());
+  if (!mins.length) {
+    tb.innerHTML = '<tr><td class="e" colspan="4">' + (on ? '1분이 차면 첫 줄이 생깁니다.' : '측정을 시작하면 1분마다 한 줄씩 쌓입니다.') + '</td></tr>';
+    return;
+  }
+  const lim = S.pur === 'impact' ? (t => limits(t).lmax) : (() => S.thr);
+  const ev = S.pur === 'air' ? [] : events(lim);
+  const fives = S.pur === 'air' ? blocks(300) : [];
+  let rows = '';
+  for (let k = mins.length - 1; k >= Math.max(0, mins.length - 240); k--) {
+    const b = mins[k], t0 = b.t, t1 = k + 1 < mins.length ? mins[k + 1].t : t0 + 60000;
+    const leq = lv(b.e), mx = lv(b.m);
+    let col4 = '', over = false;
+    if (S.pur === 'air') {
+      if ((k + 1) % 5 === 0 && fives[(k + 1) / 5 - 1]) { const v = lv(fives[(k + 1) / 5 - 1].e); col4 = f1(v); over = Math.round(v) > limits(fives[(k + 1) / 5 - 1].t).leq5; }
+      else col4 = '·';
+    } else {
+      const c = ev.filter(e => e.t >= t0 && e.t < t1).length;
+      col4 = c ? c + '회' : '–';
+      over = S.pur === 'impact' ? Math.round(leq) > limits(t0).leq1 || c > 0 : c > 0;
+    }
+    rows += '<tr' + (over ? ' class="over"' : '') + '><td>' + hm(t0) + '</td><td>' + f1(leq) + '</td><td>' + f1(mx) + '</td><td>' + col4 + '</td></tr>';
+  }
+  tb.innerHTML = rows;
+}
+function logHead(){
+  $('logCol4').textContent = S.pur === 'air' ? '5분 평균' : S.pur === 'impact' ? '최고소음도 초과' : S.thr + 'dB 넘음';
+}
+
+/* 비교표에서 지금 줄 칠하기 */
+function refUI(db){
+  const rows = document.querySelectorAll('#refTbody tr');
+  rows.forEach(tr => tr.classList.toggle('cur', isFinite(db) && db >= +tr.dataset.lo && db < +tr.dataset.hi));
+  $('refCur').textContent = isFinite(db) ? '지금 ' + f1(db) + 'dB' : '';
+}
+
+/* ── 한 번에 그리기 ── */
+function frame(ts){
+  requestAnimationFrame(frame);
+  const now = performance.now();
+  if (M.on || UI.dirty) meterUI(now);
+  if (now - (UI.lastStats || 0) > 500 && (M.on || UI.dirty)) { UI.lastStats = now; statsCalc(); }
+  if (now - UI.lastGraph > (S.view === '1m' ? 120 : 1000) && (M.on || UI.dirty)) { UI.lastGraph = now; drawGraph(); }
+  if (now - UI.lastBand > 180 && (M.on || UI.dirty)) { UI.lastBand = now; bandsUI(); }
+  if (UI.secDirty && now - (UI.lastJudge || 0) > 1000) { UI.lastJudge = now; judgeUI(); refUI(UI.stats ? UI.stats.leq : -Infinity); }
+  if (M.on && now - (UI.lastBar || 0) > 400) { UI.lastBar = now; mbarUI(); if (M.bgRec) bgUI(); }
+  UI.dirty = false;
+  void ts;
+}
+function redrawAll(){
+  statsCalc(); UI.dirty = true; UI.secDirty = true; UI.lastJudge = 0;
+  meterUI(performance.now()); drawGraph(); judgeUI(); logUI(); logHead(); mbarUI(); bgUI();
+  refUI(UI.stats && secCount() ? UI.stats.leq : -Infinity);
+}
+
+/* ════════════════════════════════════════════════════════════
+   마이크
+   ════════════════════════════════════════════════════════════ */
+function inFrame(){ try { return window.self !== window.top; } catch (e) { return true; } }
+function micPolicyBlocked(){
+  try { const fp = document.permissionsPolicy || document.featurePolicy; if (fp && fp.allowsFeature) return !fp.allowsFeature('microphone'); } catch (e) {}
+  return false;
+}
+function micMsg(kind, html){ const el = $('micMsg'); el.className = 'note ' + kind; el.innerHTML = html; }
+const NEW_WIN = () => '<a href="' + location.href.replace(/"/g, '%22') + '" target="_blank" rel="noopener">새 창에서 열기 ↗</a>';
+function micDefaultMsg(){
+  if (inFrame() && micPolicyBlocked()) micMsg('warn', '이 화면(블로그 글 안)에서는 마이크를 쓸 수 없게 막혀 있어요. ' + NEW_WIN() + ' 를 눌러 주세요.');
+  else micMsg('info', '마이크 소리는 <b>이 휴대폰·PC 안에서만</b> 숫자로 바꾸고, 녹음하거나 서버로 보내지 않습니다.');
+}
+const AC = window.AudioContext || window.webkitAudioContext;
+async function start(){
+  if (M.on || M.busy) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micMsg('bad', window.isSecureContext === false ? '마이크는 <b>https://</b> 주소에서만 켤 수 있어요.' : '이 브라우저는 마이크를 지원하지 않아요. 크롬·사파리·삼성 인터넷 최신판에서 열어 주세요.');
+    return;
+  }
+  if (!AC) { micMsg('bad', '이 브라우저는 Web Audio 를 지원하지 않아요. 최신 브라우저에서 열어 주세요.'); return; }
+  M.busy = true; startUI();
+  let ctx;
+  try { ctx = new AC({latencyHint: 'playback'}); } catch (e) { ctx = new AC(); }
+  let stream = null;
+  try {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1}, video: false});
+    } catch (e) {
+      if (e && (e.name === 'OverconstrainedError' || e.name === 'TypeError')) stream = await navigator.mediaDevices.getUserMedia({audio: true});
+      else throw e;
+    }
+  } catch (err) {
+    M.busy = false; try { ctx.close(); } catch (e) {} startUI();
+    const n = err && err.name;
+    if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') {
+      micMsg('bad', inFrame() ? '마이크가 막혔어요. 블로그 글 안에 끼워 넣은 화면은 마이크를 못 쓰는 경우가 많습니다 — ' + NEW_WIN()
+        : '마이크 권한이 꺼져 있어요. 주소창 왼쪽의 <b>자물쇠(또는 ⓘ) → 마이크 → 허용</b>으로 바꾼 뒤 다시 누르세요. 휴대폰은 <b>설정 앱</b>에서 이 브라우저의 마이크 권한도 확인하세요.');
+    } else if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError') {
+      micMsg('bad', '마이크를 찾지 못했어요. PC라면 마이크(이어폰 마이크)가 연결돼 있는지 확인하세요.');
+    } else if (n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError') {
+      micMsg('bad', '다른 앱(통화·녹음·화상회의)이 마이크를 쓰고 있어요. 그 앱을 닫고 다시 눌러 주세요.');
+    } else {
+      micMsg('bad', '마이크를 켜지 못했어요' + (err && err.message ? ' (' + String(err.message).slice(0, 80).replace(/[<>&]/g, '') + ')' : '') + '.');
+    }
+    if (IA.on) openBlock('inapp-failed');
+    return;
+  }
+  try { if (ctx.state !== 'running') await ctx.resume(); } catch (e) {}
+  M.ctx = ctx; M.stream = stream;
+  M.src = ctx.createMediaStreamSource(stream);
+  M.sink = ctx.createGain(); M.sink.gain.value = 0;   /* 처리 노드가 계속 돌도록 출력에 붙이되 소리는 0 */
+  let node = null;
+  try {
+    if (!ctx.audioWorklet || typeof AudioWorkletNode === 'undefined') throw new Error('no worklet');
+    const url = URL.createObjectURL(new Blob([WORKLET_SRC], {type: 'application/javascript'}));
+    await ctx.audioWorklet.addModule(url);
+    URL.revokeObjectURL(url);
+    node = new AudioWorkletNode(ctx, 'db-meter', {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit'});
+    node.port.onmessage = ev => onReport(ev.data);
+    M.engine = 'worklet';
+  } catch (e) {
+    const d = dspFactory(ctx.sampleRate), blk = Math.round(ctx.sampleRate / 10);
+    node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = ev => { d.run(ev.inputBuffer.getChannelData(0)); if (d.n >= blk) onReport(d.take()); };
+    M.engine = 'script';
+  }
+  M.node = node;
+  M.an = ctx.createAnalyser(); M.an.fftSize = ctx.sampleRate > 60000 ? 16384 : 8192; M.an.smoothingTimeConstant = 0.55;
+  M.src.connect(node); node.connect(M.sink); M.sink.connect(ctx.destination);
+  M.src.connect(M.an);
+  stream.getAudioTracks().forEach(tr => tr.addEventListener('ended', () => { if (M.on) { stop(true); toast('마이크 연결이 끊겼어요. 다시 눌러 주세요.'); } }));
+  M.on = true; M.busy = false; M.lastRep = 0; M.zeroSince = 0; M.zeroWarned = false; M.runStart = Date.now(); M.runSecs0 = secCount();
+  $('doneCard').classList.add('hide');
+  startUI(); keepAwake(); updateMbar(); judgeUI(); logUI();
+  micMsg('good', '재는 중 🎤 휴대폰을 <b>소리 나는 쪽으로 두고 손에서 내려놓으세요.</b> 소리는 녹음·전송하지 않습니다.');
+}
+function stop(silent){
+  if (!M.on) return;
+  M.on = false;
+  try { M.stream.getTracks().forEach(tr => tr.stop()); } catch (e) {}
+  try { M.src.disconnect(); M.node.disconnect(); M.sink.disconnect(); M.an.disconnect(); } catch (e) {}
+  if (M.node && M.node.port) M.node.port.onmessage = null;
+  const fs = M.ctx ? M.ctx.sampleRate : 48000;
+  if (M.bN > fs * 0.3) flushSec(); else { M.bSS = 0; M.bN = 0; M.bMax = 0; }
+  try { M.ctx.close(); } catch (e) {}
+  M.stream = M.src = M.node = M.sink = M.an = null;
+  if (M.bgRec) { M.bgRec = null; toast('측정을 멈춰 배경소음 재기를 취소했습니다'); }
+  startUI(); keepAwake(); updateMbar(); redrawAll();
+  micDefaultMsg();
+  const ran = secCount() - M.runSecs0;
+  if (!silent && ran >= 30) measureDone(ran);
+}
+function startUI(){
+  const b = $('startBtn');
+  b.classList.toggle('stop', M.on);
+  b.disabled = M.busy;
+  $('startIc').textContent = M.on ? '■' : '🎤';
+  $('startTxt').textContent = M.busy ? '마이크 허용을 기다리는 중…' : M.on ? '측정 멈추기' : secCount() ? '이어서 측정' : '측정 시작';
+  mbarUI();
+}
+function toggle(){
+  if (M.on) { stop(); return; }
+  if (IA.on && !IA.tried) { openBlock('inapp'); return; }
+  if (!IA.on && inFrame() && micPolicyBlocked()) { openBlock('frame'); return; }
+  start();
+}
+
+/* 화면 꺼짐 방지(측정 중에만) */
+let wl = null;
+async function keepAwake(){
+  try {
+    if (M.on && !wl && navigator.wakeLock && document.visibilityState === 'visible') {
+      wl = await navigator.wakeLock.request('screen');
+      wl.addEventListener('release', () => { wl = null; });
+    } else if (!M.on && wl) { const w = wl; wl = null; await w.release(); }
+  } catch (e) { wl = null; }
+}
+
+/* ── 배경소음 ── */
+function bgUI(){
+  const b = $('bgRec');
+  if (M.bgRec) {
+    const left = 300 - M.bgRec.n / (M.ctx ? M.ctx.sampleRate : 48000);
+    b.textContent = '⏹ 재는 중 ' + dur(left) + ' 남음 (취소)';
+  } else b.textContent = '⏺ 지금부터 5분 재기';
+  $('bgNote').innerHTML = M.bgRaw === null ? '비워 두면 보정 없이 판정합니다.'
+    : '배경소음 <b>' + f1(lv(M.bgRaw)) + 'dB</b> 로 보정합니다. 측정값과 10dB 넘게 차이 나면 보정하지 않습니다.';
+  $('pvInfo').textContent = 'A특성 · 빠름' + (S.cal ? ' · 보정 ' + (S.cal > 0 ? '+' : '') + S.cal.toFixed(1) : '') + (M.bgRaw !== null && S.pur !== 'general' ? ' · 배경 ' + f1(lv(M.bgRaw)) : '');
+}
+
+/* ── 결과 카드 ── */
+function measureDone(ran){
+  const R = UI.lastEval || evaluate();
+  const msg = durKo(ran) + ' 동안 재서 평균 ' + f1(R.leq) + 'dB, 최대 ' + f1(R.max) + 'dB였어요.' + (S.pur !== 'general' && R.summary ? ' ' + R.summary + '.' : '');
+  const steps = S.pur === 'general' ? [
+    '위 <b>기록</b>에서 1초 기록(CSV)이나 결과 그림을 저장해 두면 날짜별로 비교할 수 있습니다.',
+    '기기를 바꾸거나 케이스를 씌우면 숫자가 달라집니다 — 비교할 때는 <b>같은 기기·같은 자리</b>에서 재세요.',
+    '85dB을 넘는 곳에 오래 있어야 한다면 귀마개를 쓰세요.'
+  ] : [
+    '공식 방법은 <b>1시간 이상</b> 연속 측정입니다. 소리가 잦은 시간대에 다시 재서 기록을 모아 두세요.',
+    '<b>결과 그림·CSV</b>를 저장해 두면 관리사무소나 층간소음 이웃사이센터(1661-2642) 상담 때 설명하기 쉽습니다.',
+    '휴대폰 측정은 참고용입니다 — 공적인 자료가 필요하면 이웃사이센터에 <b>현장 측정</b>을 신청하세요.'
+  ];
+  AD.done('측정을 마쳤습니다', msg, steps);
+}
+
+/* ── 저장 ── */
+function download(blob, name){
+  if (IA.on) {
+    if (blob.size > 10 * 1024 * 1024) { toast('앱 안에서는 10MB가 넘는 파일을 저장할 수 없습니다. 크롬·사파리에서 열어 주세요.'); return false; }
+    const fr = new FileReader();
+    fr.onload = () => { const a = document.createElement('a'); a.href = fr.result; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+    fr.readAsDataURL(blob);
+    return true;
+  }
+  const u = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+  return true;
+}
+const fileStamp = () => { const t = secCount() ? M.secT[0] : Date.now(), d = new Date(t); return ymd(t).replace(/-/g, '') + '_' + pad2(d.getHours()) + pad2(d.getMinutes()); };
+const PUR_NAME = {general: '일반 소음', impact: '층간소음(직접충격·발소리)', air: '층간소음(공기전달·TV·음악)'};
+function saveCSV(){
+  const n = secCount(); if (!n) return;
+  const R = evaluate();
+  const L = [];
+  L.push('항목,값');
+  L.push('측정 목적,' + PUR_NAME[S.pur]);
+  L.push('측정 시작,' + ymd(M.secT[0]) + ' ' + hms(M.secT[0]));
+  L.push('측정 시간,' + durKo(n));
+  L.push('보정값(dB),' + (S.cal > 0 ? '+' : '') + S.cal.toFixed(1));
+  L.push('평균 Leq(dB),' + f1(R.leq));
+  L.push('최대 Lmax(dB),' + f1(R.max));
+  if (M.bgRaw !== null && S.pur !== 'general') L.push('배경소음(dB),' + f1(lv(M.bgRaw)));
+  if (R.summary) L.push('요약,"' + R.summary.replace(/"/g, '""') + '"');
+  L.push('비고,휴대폰·PC 마이크 측정 참고값 · 공식 측정 결과가 아님');
+  L.push('');
+  L.push('시각,1초 평균 dB(A),1초 최대 dB(A) (빠름)');
+  for (let i = 0; i < n; i++) L.push(ymd(M.secT[i]) + ' ' + hms(M.secT[i]) + ',' + f1(lv(M.secE[i])) + ',' + f1(lv(M.secM[i])));
+  const ok = download(new Blob(['﻿' + L.join('\r\n')], {type: 'text/csv;charset=utf-8'}), '소음기록_' + fileStamp() + '.csv');
+  if (ok) { M.saved = true; toast('1초 기록 ' + n.toLocaleString() + '줄을 CSV로 저장했습니다'); }
+}
+function reportCanvas(){
+  const R = evaluate(), n = secCount();
+  const W = 1080, dpr = 1;
+  const rowsH = R.rows.length * 92;
+  const H = 250 + 150 + rowsH + 360 + 90;
+  const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d');
+  const F = (w, s) => w + ' ' + s + 'px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif';
+  const C = {bg: '#f4f8f7', card: '#ffffff', fg: '#0e1c1b', mu: '#557370', line: '#d4e3e1', acc: '#0f766e', red: '#c2410c', ok: '#047857', warn: '#b45309'};
+  g.fillStyle = C.bg; g.fillRect(0, 0, W, H);
+  g.fillStyle = C.acc; g.fillRect(0, 0, W, 10);
+  g.fillStyle = C.fg; g.font = F(800, 44); g.textBaseline = 'alphabetic'; g.fillText('소음 측정 결과', 56, 96);
+  g.fillStyle = C.mu; g.font = F(700, 24);
+  g.fillText(PUR_NAME[S.pur] + ' · ' + ymd(M.secT[0]) + ' ' + hm(M.secT[0]) + ' ~ ' + hm(M.secT[n - 1] + 1000) + ' (' + durKo(n) + ')', 56, 140);
+  g.fillText('A특성 · 빠름(Fast) · 보정 ' + (S.cal > 0 ? '+' : '') + S.cal.toFixed(1) + 'dB' + (M.bgRaw !== null && S.pur !== 'general' ? ' · 배경소음 ' + f1(lv(M.bgRaw)) + 'dB' : ''), 56, 176);
+  /* 네 칸 */
+  const box = [['평균 Leq', f1(R.leq)], ['최대 Lmax', f1(R.max)], ['최소(1초)', f1(R.min)], ['측정 시간', dur(n)]];
+  const bw = (W - 112 - 36) / 4;
+  box.forEach(([k, v], i) => {
+    const x = 56 + i * (bw + 12), y = 206;
+    g.fillStyle = C.card; g.strokeStyle = C.line; g.lineWidth = 2; rr(g, x, y, bw, 124, 18); g.fill(); g.stroke();
+    g.fillStyle = C.mu; g.font = F(700, 22); g.fillText(k, x + 20, y + 40);
+    g.fillStyle = C.fg; g.font = F(800, 46); g.fillText(v, x + 20, y + 98);
+    if (i < 3) { const w = g.measureText(v).width; g.font = F(700, 22); g.fillStyle = C.mu; g.fillText('dB', x + 26 + w, y + 98); }
+  });
+  /* 판정 줄 */
+  let y = 370;
+  R.rows.forEach(r => {
+    const col = r.cls === 'over' ? C.red : r.cls === 'ok' ? C.ok : C.mu;
+    g.fillStyle = r.cls === 'over' ? '#fdeee6' : C.card; g.strokeStyle = r.cls === 'over' ? '#f1b99c' : C.line;
+    rr(g, 56, y, W - 112, 80, 16); g.fill(); g.stroke();
+    g.fillStyle = C.fg; g.font = F(800, 24); g.fillText(r.k, 78, y + 34);
+    g.fillStyle = col; g.font = F(700, 20); g.fillText(fitText(g, r.s || r.i, W - 112 - 44 - 190), 78, y + 64);
+    const v = r.v === null || r.v === undefined ? '–' : r.unit ? r.v + r.unit : isFinite(r.v) ? f1(r.v) + 'dB' : '–';
+    g.fillStyle = C.fg; g.font = F(800, 34); g.textAlign = 'right'; g.fillText(v, W - 78, y + 50); g.textAlign = 'left';
+    y += 92;
+  });
+  /* 그래프 — 전체 기간 */
+  y += 10;
+  g.fillStyle = C.card; g.strokeStyle = C.line; rr(g, 56, y, W - 112, 330, 18); g.fill(); g.stroke();
+  const gx = 110, gy = y + 24, gw = W - 112 - 80, gh = 250;
+  let hi = 100; for (let i = 0; i < n; i++) { const L = lv(M.secM[i]); if (L > hi - 5) hi = Math.min(140, Math.ceil((L + 8) / 10) * 10); }
+  const lo = 20, Y = db => gy + gh * (1 - clamp((db - lo) / (hi - lo), 0, 1));
+  g.font = F(700, 18); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let d = lo; d <= hi; d += 20) { g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(gx, Y(d)); g.lineTo(gx + gw, Y(d)); g.stroke(); g.fillStyle = C.mu; g.fillText(String(d), gx - 10, Y(d)); }
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const cols = Math.min(n, gw);
+  const colv = [];
+  for (let k = 0; k < cols; k++) {
+    const a = Math.floor(k * n / cols), b = Math.max(a + 1, Math.floor((k + 1) * n / cols));
+    let s = 0, mx = 0; for (let i = a; i < b; i++) { s += M.secE[i]; if (M.secM[i] > mx) mx = M.secM[i]; }
+    colv.push([lv(s / (b - a)), lv(mx)]);
+  }
+  const X = k => gx + (cols <= 1 ? gw : gw * k / (cols - 1));
+  g.beginPath(); g.moveTo(X(0), Y(lo)); colv.forEach((p, k) => g.lineTo(X(k), Y(p[0]))); g.lineTo(X(cols - 1), Y(lo)); g.closePath();
+  g.fillStyle = 'rgba(15,118,110,.22)'; g.fill();
+  g.beginPath(); colv.forEach((p, k) => k ? g.lineTo(X(k), Y(p[1])) : g.moveTo(X(k), Y(p[1]))); g.strokeStyle = C.acc; g.lineWidth = 2.5; g.stroke();
+  g.setLineDash([10, 7]); g.lineWidth = 2;
+  const lims = S.pur === 'impact' ? [[limits(M.secT[0]).lmax, C.red, '최고소음도 기준 ' + limits(M.secT[0]).lmax], [limits(M.secT[0]).leq1, C.warn, '1분 등가 기준 ' + limits(M.secT[0]).leq1]]
+    : S.pur === 'air' ? [[limits(M.secT[0]).leq5, C.red, '5분 등가 기준 ' + limits(M.secT[0]).leq5]] : [[S.thr, C.red, '기록 기준 ' + S.thr]];
+  lims.forEach(([d, col, lab]) => { if (d < lo || d > hi) return; g.strokeStyle = col; g.beginPath(); g.moveTo(gx, Y(d)); g.lineTo(gx + gw, Y(d)); g.stroke(); g.fillStyle = col; g.font = F(700, 18); g.fillText(lab + 'dB', gx + 8, Y(d) - 7); });
+  g.setLineDash([]);
+  g.fillStyle = C.mu; g.font = F(700, 18);
+  g.fillText(hm(M.secT[0]), gx, gy + gh + 30); g.textAlign = 'right'; g.fillText(hm(M.secT[n - 1] + 1000), gx + gw, gy + gh + 30);
+  g.textAlign = 'center'; g.fillText('면 = 1초 평균 · 선 = 최대(빠름)', gx + gw / 2, gy + gh + 30); g.textAlign = 'left';
+  y += 350;
+  g.fillStyle = C.mu; g.font = F(700, 19);
+  g.fillText('휴대폰·PC 마이크로 잰 참고값입니다. 인증 소음계로 잰 공식 측정 결과가 아니며 법적 판정이 아닙니다.', 56, y + 20);
+  g.fillText('데시벨 측정기 · 앱 설치 없이 브라우저에서 무료', 56, y + 50);
+  return c;
+}
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function fitText(g, s, w){ if (g.measureText(s).width <= w) return s; while (s.length > 1 && g.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; }
+function savePNG(){
+  if (!secCount()) return;
+  const c = reportCanvas();
+  c.toBlob(b => { if (b && download(b, '소음결과_' + fileStamp() + '.png')) { M.saved = true; toast('결과 그림을 저장했습니다'); } }, 'image/png');
+}
+function clearAll(){
+  if (!secCount()) return;
+  if (!M.saved && !confirm('저장하지 않은 기록 ' + durKo(secCount()) + '을 지울까요?')) return;
+  M.secE = []; M.secM = []; M.secT = []; M.deciM.clear(); M.deciT.clear(); M.recent = [];
+  M.bSS = 0; M.bN = 0; M.bMax = 0; M.clipped = false; M.saved = true; M.runSecs0 = 0;
+  $('doneCard').classList.add('hide');
+  startUI(); redrawAll();
+  toast('기록을 지웠습니다');
+}
+
+/* ════════════════════════════════════════════════════════════
+   인앱 브라우저(네이버·카카오톡 앱 안) — 메트로놈·튜너의 IA 모듈을 이 도구에 맞게 옮김
+   앱 안 WebView 는 웹페이지의 마이크 권한 요청을 받아 주지 않으면 창도 없이 조용히 실패한다.
+     ① 윗머리 띠로 「다른 브라우저로 열기」를 안내한다
+     ② 측정 시작을 누르는 순간 창을 띄워 브라우저를 옮기게 한다(설명·표는 앱 안에서도 읽을 수 있어 화면은 처음부터 막지 않는다)
+     ③ 아이폰은 사파리를 강제로 열 수 없어 주소 복사 + 메뉴 안내로 간다
+   ════════════════════════════════════════════════════════════ */
+const UA = navigator.userAgent || '';
+const IA = {
+  naver: /NAVER\(inapp/i.test(UA), naverBlog: /NAVER\(inapp;\s*blog/i.test(UA),
+  kakao: /KAKAOTALK/i.test(UA), line: /\bLine\//i.test(UA),
+  ios: /iPhone|iPad|iPod/i.test(UA), android: /Android/i.test(UA), tried: false
+};
+IA.on = IA.naver || IA.kakao || IA.line ||
+  /Instagram|FBAN|FBAV|FB_IAB|DaumApps|everytimeApp|band\/|KAKAOSTORY/i.test(UA) ||
+  (IA.android && /;\s*wv\)/i.test(UA));
+IA.chrome = IA.android && !IA.kakao && !IA.line;
+IA.copyOnly = IA.ios && !IA.kakao && !IA.line;
+IA.app = IA.naverBlog ? '네이버 블로그 앱' : IA.naver ? '네이버 앱' : IA.kakao ? '카카오톡' : IA.line ? '라인' : '앱';
+IA.label = IA.copyOnly ? '주소 복사' : IA.chrome ? '크롬에서 열기' : '다른 브라우저로 열기';
+function externalUrl(){
+  const url = location.href;
+  if (IA.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+  if (IA.line) return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'openExternalBrowser=1';
+  if (IA.android) return 'intent://' + url.replace(/^https?:\/\//i, '') +
+    '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  return '';
+}
+function copyAddr(guide){
+  const url = location.href;
+  const done = () => toast(guide ? '주소를 복사했습니다. 사파리를 열고 붙여 넣거나, 화면의 메뉴에서 「다른 브라우저로 열기」를 누르세요.' : '주소를 복사했습니다.');
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done)); return; } } catch (e) {}
+  fallbackCopy(url, done);
+}
+function fallbackCopy(text, done){
+  const t = document.createElement('textarea');
+  t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  try { document.execCommand('copy'); done(); } catch (e) { toast('주소를 길게 눌러 복사해 주세요.'); }
+  t.remove();
+}
+function goOut(){
+  if (BLOCK.kind === 'frame') { try { window.open(location.href, '_blank', 'noopener'); } catch (e) {} return; }
+  const u = externalUrl();
+  if (u) { location.href = u; return; }
+  copyAddr(true); iaCopied();
+}
+function initInApp(){
+  if (!IA.on) return;
+  let hidden = false;
+  try { hidden = sessionStorage.getItem('decibel_meter.iahide') === '1'; } catch (e) {}
+  if (!hidden) document.body.classList.add('inapp');
+  $('iaMsg').textContent = IA.app + ' 안에서는 마이크가 막힐 수 있어요.';
+  $('iaSub').textContent = IA.copyOnly ? '소음을 재려면 주소를 복사해 사파리에서 여세요.' : '소음을 재려면 브라우저를 옮겨서 쓰세요.';
+  $('iaGo').textContent = IA.label;
+}
+const BLOCK = {kind: ''};
+function openBlock(kind){
+  BLOCK.kind = kind;
+  const steps = IA.copyOnly
+    ? ['아래 <b>주소 복사</b>를 누르세요.', '화면의 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르거나, <b>사파리</b> 주소창에 붙여 넣으세요.']
+    : IA.chrome
+      ? ['아래 <b>크롬에서 열기</b>를 누르세요.', '크롬이 없으면 화면의 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.']
+      : ['아래 <b>다른 브라우저로 열기</b>를 누르세요.', '열리지 않으면 화면의 <b>메뉴</b>에서 「다른 브라우저로 열기」를 누르세요.'];
+  if (kind === 'frame') {
+    $('iaIc').textContent = '🔗';
+    $('iaTitle').textContent = '블로그 글 안에서는 마이크를 쓸 수 없습니다';
+    $('iaDesc').innerHTML = '이 화면은 <b>글 안에 끼워 넣은 도구</b>라 마이크가 막혀 있습니다. <b>새 창</b>으로 열면 바로 잴 수 있어요.';
+    $('iaSteps').innerHTML = ['아래 <b>새 창에서 열기</b>를 누르세요.', '새 창에서 <b>측정 시작</b>을 누르고 마이크를 허용하세요.'].map(t => '<li>' + t + '</li>').join('');
+    $('iaGo2').textContent = '새 창에서 열기';
+    $('iaStay').textContent = '닫기';
+  } else {
+    $('iaIc').textContent = '🎤';
+    $('iaTitle').textContent = kind === 'inapp-failed' ? IA.app + ' 안에서 마이크가 막혔습니다' : '앱 안에서는 마이크가 막힐 수 있습니다';
+    $('iaDesc').innerHTML = kind === 'inapp-failed'
+      ? '<b>' + IA.app + '</b> 안 화면이 마이크를 넘겨주지 않았습니다. <b>브라우저를 옮기면</b> 허용 창이 뜨고 바로 잴 수 있어요.'
+      : '<b>' + IA.app + '</b> 안에서 열렸습니다. 앱 안 화면은 <b>마이크 권한을 막아 두는 경우가 많아</b> 숫자가 움직이지 않을 수 있고, 잰 기록(CSV·그림)도 저장되지 않을 수 있습니다.';
+    $('iaSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+    $('iaGo2').textContent = IA.on ? IA.label : '다른 브라우저로 열기';
+    $('iaStay').textContent = kind === 'inapp-failed' ? '닫기' : '여기서 그냥 해 볼게요';
+  }
+  lockInApp(true);
+}
+function lockInApp(on){
+  document.body.classList.toggle('ia-lock', on);
+  const w = document.querySelector('.wrap');
+  if (on) w.setAttribute('inert', ''); else w.removeAttribute('inert');
+  updateMbar();
+  if (on) setTimeout(() => { try { $('iaGo2').focus(); } catch (e) {} }, 30);
+}
+function iaCopied(){
+  $('iaDesc').innerHTML = '주소를 <b>복사했습니다.</b> 이제 <b>사파리</b>를 열고 주소창에 붙여 넣으세요.';
+  $('iaSteps').innerHTML = '<li>홈 화면에서 <b>사파리</b>를 엽니다.</li><li>주소창을 길게 눌러 <b>붙여넣기</b> 하세요.</li><li>또는 이 화면의 <b>메뉴</b> → 「다른 브라우저로 열기」.</li>';
+}
+
+/* ════════════════════════════════════════════════════════════
+   광고 (카카오 애드핏) — 메트로놈·튜너의 AD 객체를 그대로 옮기고 결과 카드 문구·「핵심 행동 중」 조건만 바꿈
+     · ins 는 자리마다 다 만든 뒤 ba.min.js 를 맨 끝에 딱 한 번 넣는다
+     · 측정 중·입력 중에는 오버형을 내려 둔다(핵심 행동 중 광고 노출 금지)
+     · 결과 광고는 창으로 덮지 않고 본문에 카드로 펼친다(콘텐츠를 가리는 배치 금지)
+   ※ 단위 ID 는 애드핏에서 크기별로 따로 발급받아 아래 units 에만 적으면 된다.
+   ════════════════════════════════════════════════════════════ */
+const AD = {
+  units: {
+    /* 승인 매체 NK2(hwj-hub.github.io)의 공통 단위 — 2026-12-17 부터 새 도구는 이 넷을 같이 쓴다 */
+    top:     { id: 'DAN-iqriIsImjUgXfTNf', w: 320, h: 50 },   /* 맨 위 · 모바일과 PC 크기가 같아 하나로 겸한다 */
+    side_pc: { id: 'DAN-bw9wMeKLR8jGkCwO', w: 320, h: 50 },   /* PC 측정기 카드 위 (좁은 화면에서는 안 뜬다) */
+    done:    { id: 'DAN-q3Y01x2Nm2smtG9V', w: 300, h: 250 },  /* 결과 카드 · 모바일·PC 공통 */
+    anchor:  { id: 'DAN-rleDBrRRmQsRIal5', w: 320, h: 50 }    /* 모바일 하단 오버형 (PC 에서는 안 뜬다) */
+  },
+  iframeOk: true,
+  popup: true,
+  overlay: true,
+  init(){
+    if (this.inited) return; this.inited = true;
+    this.off = window.top !== window.self && !this.iframeOk;
+    this.pc = window.matchMedia('(min-width:980px)').matches;
+    if (this.off) { document.body.classList.add('no-ad'); return; }
+    this.put($('ad-top'), 'top');
+    if (this.pc) this.put($('ad-side'), 'side_pc');
+    this.load();
+  },
+  put(box, key, preload){
+    const u = this.units[key];
+    if (!box || !u || box.dataset.ad) return;
+    if (document.querySelectorAll('ins.kakao_ad_area').length >= 4) return;
+    box.dataset.ad = key;
+    box.style.width = u.w + 'px';
+    if (/XXXX/.test(u.id)) { box.style.height = u.h + 'px'; box.innerHTML = '<div class="ad-ph">광고 ' + u.w + ' × ' + u.h + '</div>'; return; }
+    box.style.minHeight = u.h + 'px';
+    const fail = 'adNone_' + box.id.replace(/-/g, '_');
+    window[fail] = () => {
+      box.classList.add('ad-none');
+      if (key === 'anchor') { this.closed = true; this.sync(true); }
+      if (key === 'done' && $('doneAd')) $('doneAd').classList.add('ad-none');
+    };
+    const ins = document.createElement('ins');
+    ins.className = 'kakao_ad_area'; ins.style.display = 'none';
+    ins.setAttribute('data-ad-unit', u.id);
+    ins.setAttribute('data-ad-width', String(u.w));
+    ins.setAttribute('data-ad-height', String(u.h));
+    ins.setAttribute('data-ad-onfail', fail);
+    if (preload) ins.setAttribute('data-ad-preload', 'Y');
+    box.appendChild(ins);
+    this.need = true;
+  },
+  show(box, key){
+    if (this.off || !box || box.dataset.ad) return;
+    this.put(box, key, true);
+    this.load();
+    try { const ins = box.querySelector('ins'); if (ins && window.adfit && typeof window.adfit.render === 'function') window.adfit.render(ins); } catch (e) {}
+  },
+  load(){
+    if (!this.need || this.loaded) return;
+    this.loaded = true;
+    const s = document.createElement('script');
+    s.type = 'text/javascript'; s.async = true;
+    s.src = 'https://t1.kakaocdn.net/kas/static/ba.min.js';
+    document.body.appendChild(s);
+  },
+  /* 하단 오버형 — 읽는 구간에서만 올라온다. 아래 바·창·입력칸 커서·측정 중에는 내린다 */
+  sync(barOn){
+    if (this.off || this.pc || !this.overlay || !this.inited) return;
+    const modal = document.body.classList.contains('ia-lock');
+    const ae = document.activeElement;
+    const typing = !!(ae && ae.closest && ae.closest('#form, #pvCard') &&
+      (/^(SELECT|TEXTAREA)$/.test(ae.tagName) || (ae.tagName === 'INPUT' && ae.type !== 'range' && ae.type !== 'checkbox')));
+    /* 저장 단추 줄이 화면에 있으면 내린다 — 단추 옆 오클릭 방지 */
+    const r = $('logCard').querySelector('.btns').getBoundingClientRect();
+    const nearSave = r.bottom > 0 && r.top < window.innerHeight;
+    const show = !this.closed && !barOn && !modal && !typing && !M.on && !M.busy && !nearSave && window.scrollY > 320;
+    $('anchor').classList.toggle('on', show);
+    document.body.classList.toggle('anch', show);
+    if (show) this.show($('ad-anchor'), 'anchor');
+  },
+  done(title, msg, steps){
+    if (this.off || !this.popup) return;
+    $('doneTitle').textContent = title;
+    $('doneMsg').textContent = msg;
+    $('doneSteps').innerHTML = steps.map(t => '<li>' + t + '</li>').join('');
+    $('doneCard').classList.remove('hide');
+    this.show($('ad-done'), 'done');
+    clearTimeout(this.goT);
+    this.goT = setTimeout(() => { $('doneCard').scrollIntoView({behavior: 'smooth', block: 'center'}); updateMbar(); }, 250);
+  },
+  hideDone(){ $('doneCard').classList.add('hide'); updateMbar(); }
+};
+
+/* 휴대폰: 측정기 카드가 화면 밖이면 아래 바를 띄운다 (하단 오버형 광고도 같이 맞춘다) */
+function updateMbar(){
+  const wide = window.matchMedia('(min-width:980px)').matches;
+  const r = $('pvCard').getBoundingClientRect();
+  const off = r.bottom < 70 || r.top > window.innerHeight - 70;
+  /* 바는 측정하는 동안에만 — 멈춰 있을 때는 읽는 구간이라 오버형 광고 자리로 비워 둔다 */
+  const on = !wide && off && (M.on || M.busy) && window.scrollY > 60 && !document.body.classList.contains('ia-lock');
+  if (on !== $('mbar').classList.contains('on')) { $('mbar').classList.toggle('on', on); if (on) mbarUI(); }
+  AD.sync(on);
+}
+function mbarUI(){
+  const R = UI.stats;
+  $('mbarK').firstChild.nodeValue = M.on ? '지금 소음' : '측정 결과';
+  $('mbarTxt').textContent = M.on ? f1(lv(M.fast)) + ' dB · 최대 ' + (R ? f1(R.max) : '–') + ' · ' + dur(secCount())
+    : secCount() && R ? '평균 ' + f1(R.leq) + ' · 최대 ' + f1(R.max) + ' dB' : '아직 재지 않았어요';
+  const go = $('mbarGo');
+  go.textContent = M.on ? '■ 멈추기' : '🎤 측정 시작';
+  go.classList.toggle('stop', M.on);
+}
+
+/* ════════════ 설정 화면 ════════════ */
+function segOn(id, attr, val){ document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset[attr] === val)); }
+const PUR_NOTE = {
+  general: '지금 들리는 소리의 크기를 잽니다. 평균·최대·최소가 나오고, 1분마다 기록이 쌓입니다.',
+  impact: '<b>소리를 듣는 집(아랫집)</b>에서 잽니다. 가장 큰 1분 등가소음도와, 최고소음도가 기준을 넘은 횟수(1시간에 3회 이상이면 초과)를 봅니다.',
+  air: '<b>소리가 들리는 집</b>에서 잽니다. 가장 큰 5분 등가소음도를 공기전달 소음 기준과 비교합니다. 1시간 이상 재는 것이 공식 방법입니다.'
+};
+function purUI(){
+  segOn('purSeg', 'p', S.pur);
+  $('purHint').textContent = {general: '일반 소음', impact: '층간소음 · 발소리', air: '층간소음 · TV·음악'}[S.pur];
+  $('purNote').innerHTML = PUR_NOTE[S.pur];
+  const floor = S.pur !== 'general';
+  $('floorOpts').classList.toggle('hide', !floor);
+  $('genOpts').classList.toggle('hide', floor);
+  $('oldRow').classList.toggle('hide', S.pur !== 'impact');
+  $('bgCard').classList.toggle('hide', !floor);
+  $('judgeTitle').textContent = {general: '측정 결과', impact: '층간소음 판정 · 발소리', air: '층간소음 판정 · TV·음악'}[S.pur];
+  segOn('perSeg', 'v', S.per);
+  $('perHint').textContent = '지금은 ' + (isNight(Date.now()) ? '야간' : '주간') + ' 기준';
+  $('oldApt').checked = S.old;
+  limitMark();
+}
+function limitMark(){
+  const L = limits(Date.now());
+  const d = S.pur === 'impact' ? L.lmax : S.pur === 'air' ? L.leq5 : S.thr;
+  const el = $('scLim');
+  el.classList.remove('hide'); el.style.left = pos(d) + '%';
+  el.title = (S.pur === 'general' ? '기록 기준 ' : '기준 ') + d + 'dB';
+}
+function calUI(){
+  const t = (S.cal > 0 ? '+' : '') + S.cal.toFixed(1) + ' dB';
+  $('calVal').textContent = t; $('calHint').textContent = '보정 ' + t; $('cal').value = S.cal;
+}
+function setCal(v){
+  S.cal = clamp(Math.round(v * 2) / 2, -30, 30);
+  calUI(); save(); redrawAll();
+}
+
+function init(){
+  buildBands();
+  document.querySelectorAll('#purSeg button').forEach(b => b.addEventListener('click', () => { S.pur = b.dataset.p; purUI(); save(); redrawAll(); }));
+  document.querySelectorAll('#perSeg button').forEach(b => b.addEventListener('click', () => { S.per = b.dataset.v; purUI(); save(); redrawAll(); }));
+  $('oldApt').addEventListener('change', e => { S.old = e.target.checked; save(); limitMark(); redrawAll(); });
+  const thr = $('thr');
+  thr.value = S.thr;
+  const setThr = v => { S.thr = clamp(r1(v), 20, 130); thr.value = S.thr; save(); limitMark(); redrawAll(); };
+  thr.addEventListener('change', () => { const v = numOf(thr); if (v === null) thr.value = S.thr; else setThr(v); });
+  thr.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); thr.blur(); } });
+  document.querySelectorAll('[data-thr]').forEach(b => b.addEventListener('click', () => setThr(+b.dataset.thr)));
+
+  /* 보정 */
+  $('cal').addEventListener('input', e => setCal(+e.target.value));
+  $('calReset').addEventListener('click', () => { setCal(0); toast('보정을 0으로 되돌렸습니다'); });
+  $('refBtn').addEventListener('click', () => {
+    const v = numOf($('refIn'));
+    if (v === null || v < 10 || v > 140) { toast('다른 측정기에 나온 숫자를 10~140 사이로 적어 주세요'); return; }
+    if (!M.on || M.recent.length < 20) { toast('먼저 측정을 시작하고, 같은 소리를 두 기기에 3초 이상 들려주세요'); return; }
+    const r = M.recent.slice(-30); const e = r.reduce((a, x) => a + x.e, 0) / r.length;
+    const cur = lv(e);
+    if (!isFinite(cur)) { toast('소리가 들어오지 않아 맞출 수 없습니다'); return; }
+    setCal(S.cal + (v - cur));
+    $('refIn').value = '';
+    toast('최근 3초 평균 ' + f1(cur) + 'dB → ' + f1(v) + 'dB 로 맞췄습니다 (보정 ' + (S.cal > 0 ? '+' : '') + S.cal.toFixed(1) + ')');
+  });
+  $('refIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('refBtn').click(); } });
+
+  /* 배경소음 */
+  $('bgRec').addEventListener('click', () => {
+    if (M.bgRec) { M.bgRec = null; bgUI(); toast('배경소음 재기를 취소했습니다'); return; }
+    if (!M.on) { toast('먼저 측정을 시작한 뒤, 윗집 소리가 없을 때 누르세요'); return; }
+    M.bgRec = {ss: 0, n: 0}; bgUI();
+    toast('지금부터 5분 동안 배경소음을 잽니다 — 조용히 두세요');
+  });
+  $('bgIn').addEventListener('change', () => {
+    const v = numOf($('bgIn'));
+    M.bgRaw = v === null ? null : inv(clamp(v, 0, 140));
+    if (v === null) $('bgIn').value = '';
+    bgUI(); redrawAll();
+  });
+
+  /* 측정 */
+  $('startBtn').addEventListener('click', toggle);
+  document.querySelectorAll('#viewSw button').forEach(b => b.addEventListener('click', () => {
+    S.view = b.dataset.v; segOn('viewSw', 'v', S.view); save();
+    $('graphCap').textContent = S.view === '1m' ? '최근 1분 · 굵은 선 = 순간 소음' : '전체 · 면 = 1초 평균, 선 = 최대';
+    drawGraph();
+  }));
+  segOn('viewSw', 'v', S.view);
+  $('graphCap').textContent = S.view === '1m' ? '최근 1분 · 굵은 선 = 순간 소음' : '전체 · 면 = 1초 평균, 선 = 최대';
+  $('csvBtn').addEventListener('click', saveCSV);
+  $('pngBtn').addEventListener('click', savePNG);
+  $('clearBtn').addEventListener('click', clearAll);
+
+  /* 키보드 — 스페이스바로 시작·멈춤 */
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.body.classList.contains('ia-lock')) return;
+    const tg = e.target, tag = tg && tg.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || (tg && tg.isContentEditable)) return;
+    if (tag === 'INPUT' && tg.type !== 'checkbox' && tg.type !== 'range') return;
+    if ((e.key === ' ' || e.code === 'Space') && !e.repeat) { e.preventDefault(); toggle(); }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (M.on && M.ctx && M.ctx.state !== 'running') M.ctx.resume().catch(() => {});
+      keepAwake();
+      purUI();
+    }
+  });
+  window.addEventListener('beforeunload', e => {
+    if (secCount() >= 60 && !M.saved) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  window.addEventListener('scroll', updateMbar, {passive: true});
+  window.addEventListener('resize', () => { updateMbar(); drawGraph(); }, {passive: true});
+  ['form', 'pvCard'].forEach(id => {
+    $(id).addEventListener('focusin', updateMbar);
+    $(id).addEventListener('focusout', () => setTimeout(updateMbar, 0));
+  });
+  $('mbarGo').addEventListener('click', toggle);
+  $('mbarK').addEventListener('click', () => $('pvCard').scrollIntoView({behavior: 'smooth', block: 'start'}));
+  $('doneHide').addEventListener('click', () => AD.hideDone());
+  $('anchorX').addEventListener('click', () => { AD.closed = true; AD.sync(true); });
+
+  $('iaGo').addEventListener('click', goOut);
+  $('iaGo2').addEventListener('click', goOut);
+  $('iaStay').addEventListener('click', () => {
+    const k = BLOCK.kind;
+    lockInApp(false);
+    if (k === 'inapp') { IA.tried = true; start(); }
+  });
+  $('iaX').addEventListener('click', () => {
+    document.body.classList.remove('inapp');
+    try { sessionStorage.setItem('decibel_meter.iahide', '1'); } catch (e) {}
+  });
+
+  initInApp();
+  AD.init();
+  purUI(); calUI(); micDefaultMsg();
+  redrawAll();
+  requestAnimationFrame(frame);
+  setInterval(() => { if (!M.on) purUI(); }, 60000);   /* 자동 시간대가 22시·6시에 바뀌도록 */
+}
+init();
+window.__DB = {S, M, UI, AD, IA, BLOCK, dspFactory, evaluate, blocks, events, lv, inv, limits, bgFix, onReport, flushSec, reportCanvas, redrawAll, openBlock, lockInApp, updateMbar, measureDone, start, stop};
+</script>
+</body>
+</html>
